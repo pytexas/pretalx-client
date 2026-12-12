@@ -10,7 +10,7 @@ The review is the user's: they decide the scores and the opinion, and it's poste
 
 ## 1. Pick submissions
 
-Run `uv run pretalx events -q NAME` if it's unclear which event is current (marked `*`), and make sure it's the one the user means. Use the code the user gave. For a queue, find the submissions in state `submitted` that the user hasn't reviewed, as the `pretalx` skill describes. Ask for their reviewer code if you don't know it; `pretalx me` can't tell you. pretalx allows one review per person per submission, and only in state `submitted`.
+Run `uv run pretalx events -q NAME` if it's unclear which event is current (marked `*`), and make sure it's the one the user means. Use the code the user gave. For a queue, find the submissions in state `submitted` that the user hasn't reviewed, as the `pretalx` skill describes. Ask for their reviewer code if you don't know it, since pretalx's API doesn't say who they are. pretalx allows one review per person per submission, and only in state `submitted`.
 
 ## 2. Present one at a time
 

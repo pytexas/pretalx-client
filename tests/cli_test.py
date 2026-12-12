@@ -184,10 +184,10 @@ def test_missing_token_is_a_usage_error(capsys, monkeypatch):
 
 
 # region Token and access
-def test_me_shows_server_event_and_access(fake, capsys):
+def test_status_shows_server_event_and_access(fake, capsys):
     """Test that the versions, sources and permissions are shown, and the token isn't, with only reads sent."""
     # Act
-    code = main(['me', '--log-cli-level', 'DEBUG', '--logger', 'root=DEBUG'])
+    code = main(['status', '--log-cli-level', 'DEBUG', '--logger', 'root=DEBUG'])
 
     # Assert
     output = capsys.readouterr()
@@ -204,7 +204,7 @@ def test_me_shows_server_event_and_access(fake, capsys):
     assert {r.method for r in fake.requests} == {'GET'}
 
 
-def test_me_json_names_saved_token_and_event(fake, capsys, monkeypatch):
+def test_status_json_names_saved_token_and_event(fake, capsys, monkeypatch):
     """Test that JSON output says when the token and event are the saved ones."""
     # Arrange
     monkeypatch.setattr('sys.stdin', io.StringIO('saved-token'))
@@ -215,7 +215,7 @@ def test_me_json_names_saved_token_and_event(fake, capsys, monkeypatch):
     capsys.readouterr()
 
     # Act
-    main(['me', '--json'])
+    main(['status', '--json'])
 
     # Assert
     out = capsys.readouterr().out
@@ -234,13 +234,13 @@ def test_me_json_names_saved_token_and_event(fake, capsys, monkeypatch):
     assert 'saved-token' not in out
 
 
-def test_me_works_without_event(fake, capsys, monkeypatch):
+def test_status_works_without_event(fake, capsys, monkeypatch):
     """Test that the token can be checked before an event is chosen."""
     # Arrange
     monkeypatch.delenv('PRETALX_EVENT')
 
     # Act
-    code = main(['me'])
+    code = main(['status'])
 
     # Assert
     out = capsys.readouterr().out
@@ -250,7 +250,7 @@ def test_me_works_without_event(fake, capsys, monkeypatch):
     assert len(fake.requests) == 1
 
 
-def test_me_reports_refused_reviews(fake, capsys):
+def test_status_reports_refused_reviews(fake, capsys):
     """Test that a reviewer who may not list reviews is told so, and the command still succeeds."""
     # Arrange
     for name in ('server', 'event detail', 'submissions page 1'):
@@ -258,7 +258,7 @@ def test_me_reports_refused_reviews(fake, capsys):
     fake.answer_next(403, {'detail': 'Not allowed.'})
 
     # Act
-    code = main(['me', '--json', '--event', 'other'])
+    code = main(['status', '--json', '--event', 'other'])
 
     # Assert
     report = json.loads(capsys.readouterr().out)
@@ -267,14 +267,14 @@ def test_me_reports_refused_reviews(fake, capsys):
     assert (report['can_list_submissions'], report['can_list_reviews']) == (True, False)
 
 
-def test_me_reports_unknown_event(fake, capsys):
+def test_status_reports_unknown_event(fake, capsys):
     """Test that an event the token can't see is reported, without hiding that the token works."""
     # Arrange
     fake.answer_next(200, PUBLIC['server'].body)
     fake.answer_next(404, {'detail': 'Not found.'})
 
     # Act
-    code = main(['me'])
+    code = main(['status'])
 
     # Assert
     out = capsys.readouterr().out
@@ -285,7 +285,7 @@ def test_me_reports_unknown_event(fake, capsys):
 
 
 @pytest.mark.parametrize(('is_saved', 'fix'), [(True, 'run "pretalx login"'), (False, 'change PRETALX_TOKEN')])
-def test_me_explains_rejected_token(is_saved, fix, fake, capsys, monkeypatch):
+def test_status_explains_rejected_token(is_saved, fix, fake, capsys, monkeypatch):
     """Test that a rejected token is an error that says how to replace it, wherever it came from."""
     # Arrange
     if is_saved:
@@ -296,7 +296,7 @@ def test_me_explains_rejected_token(is_saved, fix, fake, capsys, monkeypatch):
     fake.answer_next(401, {'detail': 'Invalid token.'})
 
     # Act
-    code = main(['me', '--json'])
+    code = main(['status', '--json'])
 
     # Assert
     output = capsys.readouterr()

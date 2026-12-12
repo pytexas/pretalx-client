@@ -543,7 +543,7 @@ def build_parser(settings: dict[str, str]) -> argparse.ArgumentParser:
     command.set_defaults(account_func=logout)
 
     command = commands.add_parser(
-        'me',
+        'status',
         parents=[common],
         help='Check your API token, and show what it can read.',
         description='Check that pretalx accepts your API token, and show where the token and the current event come '
