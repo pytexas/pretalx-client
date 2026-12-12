@@ -1,0 +1,187 @@
+{
+  "GET /api/events/": {
+    "is_public": "boolean",
+    "o": "string",
+    "q": "string"
+  },
+  "GET /api/events/{event}/": {
+    "event": "string"
+  },
+  "GET /api/events/{event}/submissions/": {
+    "content_locale": "string",
+    "event": "string",
+    "expand": "array of string (answers, answers.question, resources, slots, slots.room, speakers, speakers.answers, submission_type, tags, track)",
+    "is_featured": "boolean",
+    "o": "string",
+    "page": "integer",
+    "page_size": "integer",
+    "pending_state": "array of string (accepted, canceled, confirmed, draft, rejected, submitted, withdrawn) or null",
+    "q": "string",
+    "state": "array of string (accepted, canceled, confirmed, draft, rejected, submitted, withdrawn)",
+    "submission_type": "integer",
+    "track": "integer"
+  },
+  "GET /api/events/{event}/submissions/{code__iexact}/": {
+    "code__iexact": "string",
+    "event": "string",
+    "expand": "array of string (answers, resources, slots, slots.room, speakers, submission_type, tags, track)"
+  },
+  "GET /api/events/{event}/reviews/": {
+    "event": "string",
+    "expand": "array of string (scores.category, submission, submission.speakers, submission.submission_type, submission.tags, submission.track, user)",
+    "o": "string",
+    "page": "integer",
+    "page_size": "integer",
+    "q": "string",
+    "speaker": "string",
+    "submission": "string",
+    "submission__content_locale": "string",
+    "submission__pending_state": "array of string (accepted, canceled, confirmed, draft, rejected, submitted, withdrawn) or null",
+    "submission__state": "array of string (accepted, canceled, confirmed, draft, rejected, submitted, withdrawn)",
+    "submission__submission_type": "integer",
+    "submission__track": "integer",
+    "user": "string or null"
+  },
+  "POST /api/events/{event}/reviews/": {
+    "event": "string"
+  },
+  "EventList": {
+    "name": "Multi-language string, required",
+    "slug": "string, required",
+    "is_public": "boolean",
+    "date_from": "string, required",
+    "date_to": "string, required",
+    "timezone": "TimezoneEnum"
+  },
+  "Review": {
+    "id": "integer, required",
+    "submission": "string, required",
+    "text": "string or null",
+    "score": "string or null, required",
+    "scores": "array of ReviewScore, required",
+    "answers": "array of Answer, required",
+    "user": "string or null, required"
+  },
+  "ReviewScore": {
+    "id": "integer, required",
+    "category": "integer, required",
+    "value": "string, required",
+    "label": "string or null"
+  },
+  "ReviewWriteRequest": {
+    "submission": "string, required",
+    "text": "string or null",
+    "scores": "array of integer, required",
+    "answers": "array of integer"
+  },
+  "SubmissionOrga": {
+    "code": "string, required",
+    "title": "string, required",
+    "speakers": "array of string, required",
+    "submission_type": "integer, required",
+    "track": "integer or null",
+    "tags": "array of integer",
+    "state": "SubmissionStateEnum, required",
+    "abstract": "string or null",
+    "description": "string or null",
+    "duration": "integer",
+    "slot_count": "integer",
+    "attendee_signup_required": "boolean or null",
+    "attendee_signup_capacity": "integer or null",
+    "signup_status": "string or null, required",
+    "content_locale": "string",
+    "do_not_record": "boolean",
+    "image": "string",
+    "resources": "array of integer, required",
+    "slots": "array of integer, required",
+    "answers": "array of integer, required",
+    "pending_state": "SubmissionStateEnum or BlankEnum or NullEnum or null",
+    "is_featured": "boolean",
+    "notes": "string or null",
+    "internal_notes": "string or null",
+    "access_code": "integer or null",
+    "review_code": "string or null",
+    "anonymised_data": "any",
+    "reviews": "array of integer",
+    "assigned_reviewers": "array of string or null",
+    "is_anonymised": "boolean, required",
+    "median_score": "number or null, required",
+    "mean_score": "number or null, required",
+    "created": "string, required",
+    "updated": "string, required",
+    "invitations": "array of integer, required"
+  },
+  "Speaker": {
+    "code": "string, required",
+    "name": "string, required",
+    "biography": "string or null",
+    "submissions": "array of string, required",
+    "avatar_url": "string, required",
+    "answers": "array of integer, required"
+  },
+  "SubmissionType": {
+    "id": "integer, required",
+    "name": "Multi-language string, required",
+    "default_duration": "integer",
+    "deadline": "string or null",
+    "requires_access_code": "boolean",
+    "attendee_signup_required": "boolean"
+  },
+  "Track": {
+    "id": "integer, required",
+    "name": "Multi-language string, required",
+    "description": "Multi-language string",
+    "color": "string, required",
+    "position": "integer or null",
+    "requires_access_code": "boolean",
+    "attendee_signup_required": "boolean"
+  },
+  "Tag": {
+    "id": "integer, required",
+    "tag": "string, required",
+    "description": "Multi-language string",
+    "color": "string, required",
+    "is_public": "boolean"
+  },
+  "Answer": {
+    "id": "integer, required",
+    "question": "integer, required",
+    "answer": "string, required",
+    "answer_file": "string",
+    "submission": "string, required",
+    "review": "integer, required",
+    "person": "string, required",
+    "options": "array of integer, required"
+  },
+  "Question": {
+    "id": "integer, required",
+    "identifier": "string",
+    "question": "Multi-language string, required",
+    "help_text": "Multi-language string or null",
+    "default_answer": "string or null",
+    "variant": "VariantEnum",
+    "target": "TargetEnum",
+    "deadline": "string or null",
+    "freeze_after": "string or null",
+    "question_required": "QuestionRequiredEnum",
+    "position": "integer",
+    "tracks": "array of integer",
+    "submission_types": "array of integer",
+    "options": "array of integer, required",
+    "min_length": "integer or null",
+    "max_length": "integer or null",
+    "min_number": "string or null",
+    "max_number": "string or null",
+    "min_date": "string or null",
+    "max_date": "string or null",
+    "min_datetime": "string or null",
+    "max_datetime": "string or null",
+    "min_options": "integer or null",
+    "max_options": "integer or null",
+    "allowed_file_types": "array of AllowedFileTypesEnum",
+    "icon": "IconEnum or NullEnum or null"
+  },
+  "Resource": {
+    "(removed)": "any"
+  }
+}

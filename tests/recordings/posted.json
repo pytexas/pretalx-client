@@ -1,0 +1,22 @@
+{
+  "source": "written by hand from pretalx's serializers, since recording it would post a review",
+  "recordings": [
+    {
+      "name": "review posted",
+      "method": "POST",
+      "path": "events/{event}/reviews/",
+      "query": {},
+      "status": 201,
+      "body": {
+        "id": 99,
+        "submission": "PRIVATE1",
+        "text": "Made-up text",
+        "score": "1.00",
+        "scores": [
+          1
+        ],
+        "answers": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,409 @@
+{
+  "source": "live pretalx, scrubbed",
+  "recordings": [
+    {
+      "name": "events",
+      "method": "GET",
+      "path": "events/",
+      "query": {
+        "q": "democon"
+      },
+      "status": 200,
+      "body": [
+        {
+          "name": {
+            "en": "Made-up name 1"
+          },
+          "slug": "made-up-event-1",
+          "is_public": true,
+          "date_from": "2099-01-01",
+          "date_to": "2099-01-01",
+          "timezone": "Made-up timezone 2"
+        }
+      ]
+    },
+    {
+      "name": "event detail",
+      "method": "GET",
+      "path": "events/{event}/",
+      "query": {},
+      "status": 200,
+      "body": {
+        "name": {
+          "en": "Made-up name 1"
+        },
+        "slug": "made-up-event-1",
+        "is_public": true,
+        "date_from": "2099-01-01",
+        "date_to": "2099-01-01",
+        "timezone": "Made-up timezone 2",
+        "email": "person1@example.org",
+        "primary_color": "Made-up primary_color 3",
+        "custom_domain": null,
+        "logo": "https://example.org/1",
+        "header_image": "https://example.org/2",
+        "og_image": null,
+        "locale": "en",
+        "locales": [
+          "Made-up locales 4",
+          "Made-up locales 5",
+          "Made-up locales 6"
+        ],
+        "content_locales": [
+          "Made-up locales 5",
+          "Made-up locales 4"
+        ]
+      }
+    },
+    {
+      "name": "submissions page 1",
+      "method": "GET",
+      "path": "events/{event}/submissions/",
+      "query": {
+        "expand": "speakers,submission_type,track,tags",
+        "page": "1",
+        "page_size": "2"
+      },
+      "status": 200,
+      "body": {
+        "count": 4,
+        "next": "https://example.org/3",
+        "previous": null,
+        "results": [
+          {
+            "code": "PUBLIC1",
+            "title": "Made-up title 7",
+            "speakers": [
+              {
+                "code": "PUBLIC2",
+                "name": "Made-up name 8",
+                "biography": "Made-up biography 9",
+                "submissions": [],
+                "avatar_url": null,
+                "answers": []
+              },
+              {
+                "code": "PUBLIC3",
+                "name": "Made-up name 10",
+                "biography": "Made-up biography 11",
+                "submissions": [],
+                "avatar_url": null,
+                "answers": []
+              }
+            ],
+            "submission_type": {
+              "id": 2,
+              "name": {
+                "en": "Made-up name 12"
+              },
+              "default_duration": 3,
+              "deadline": null,
+              "requires_access_code": false,
+              "attendee_signup_required": false
+            },
+            "track": {
+              "id": 4,
+              "name": {
+                "de": "Made-up name 13"
+              },
+              "description": {},
+              "color": "#000000",
+              "position": 5,
+              "requires_access_code": false,
+              "attendee_signup_required": false
+            },
+            "tags": [],
+            "state": "submitted",
+            "abstract": "Made-up abstract 14",
+            "description": "Made-up description 15",
+            "duration": 3,
+            "slot_count": 6,
+            "attendee_signup_required": null,
+            "attendee_signup_capacity": null,
+            "signup_status": null,
+            "content_locale": "en",
+            "do_not_record": false,
+            "image": null,
+            "resources": [
+              7
+            ],
+            "slots": [
+              8
+            ],
+            "answers": []
+          },
+          {
+            "code": "PUBLIC4",
+            "title": "Made-up title 16",
+            "speakers": [
+              {
+                "code": "PUBLIC5",
+                "name": "Made-up name 17",
+                "biography": "Made-up biography 18",
+                "submissions": [],
+                "avatar_url": null,
+                "answers": []
+              }
+            ],
+            "submission_type": {
+              "id": 2,
+              "name": {
+                "en": "Made-up name 12"
+              },
+              "default_duration": 3,
+              "deadline": null,
+              "requires_access_code": false,
+              "attendee_signup_required": false
+            },
+            "track": {
+              "id": 4,
+              "name": {
+                "de": "Made-up name 13"
+              },
+              "description": {},
+              "color": "#000000",
+              "position": 5,
+              "requires_access_code": false,
+              "attendee_signup_required": false
+            },
+            "tags": [],
+            "state": "submitted",
+            "abstract": "Made-up abstract 19",
+            "description": "Made-up description 20",
+            "duration": 3,
+            "slot_count": 6,
+            "attendee_signup_required": null,
+            "attendee_signup_capacity": null,
+            "signup_status": null,
+            "content_locale": "en",
+            "do_not_record": false,
+            "image": null,
+            "resources": [],
+            "slots": [
+              9
+            ],
+            "answers": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "submissions page 2",
+      "method": "GET",
+      "path": "events/{event}/submissions/",
+      "query": {
+        "expand": "speakers,submission_type,track,tags",
+        "page": "2",
+        "page_size": "2"
+      },
+      "status": 200,
+      "body": {
+        "count": 4,
+        "next": null,
+        "previous": "https://example.org/5",
+        "results": [
+          {
+            "code": "PUBLIC6",
+            "title": "Made-up title 21",
+            "speakers": [
+              {
+                "code": "PUBLIC7",
+                "name": "Made-up name 22",
+                "biography": "Made-up biography 23",
+                "submissions": [],
+                "avatar_url": null,
+                "answers": []
+              }
+            ],
+            "submission_type": {
+              "id": 2,
+              "name": {
+                "en": "Made-up name 12"
+              },
+              "default_duration": 3,
+              "deadline": null,
+              "requires_access_code": false,
+              "attendee_signup_required": false
+            },
+            "track": {
+              "id": 4,
+              "name": {
+                "de": "Made-up name 13"
+              },
+              "description": {},
+              "color": "#000000",
+              "position": 5,
+              "requires_access_code": false,
+              "attendee_signup_required": false
+            },
+            "tags": [],
+            "state": "submitted",
+            "abstract": "Made-up abstract 24",
+            "description": "Made-up description 25",
+            "duration": 3,
+            "slot_count": 6,
+            "attendee_signup_required": null,
+            "attendee_signup_capacity": null,
+            "signup_status": null,
+            "content_locale": "en",
+            "do_not_record": true,
+            "image": null,
+            "resources": [],
+            "slots": [
+              10
+            ],
+            "answers": []
+          },
+          {
+            "code": "PUBLIC8",
+            "title": "Made-up title 26",
+            "speakers": [
+              {
+                "code": "PUBLIC9",
+                "name": "Made-up name 27",
+                "biography": "Made-up biography 28",
+                "submissions": [],
+                "avatar_url": null,
+                "answers": []
+              },
+              {
+                "code": "PUBLIC10",
+                "name": "Made-up name 29",
+                "biography": "Made-up biography 30",
+                "submissions": [],
+                "avatar_url": null,
+                "answers": []
+              }
+            ],
+            "submission_type": {
+              "id": 11,
+              "name": {
+                "en": "Made-up name 31"
+              },
+              "default_duration": 12,
+              "deadline": null,
+              "requires_access_code": false,
+              "attendee_signup_required": false
+            },
+            "track": {
+              "id": 4,
+              "name": {
+                "de": "Made-up name 13"
+              },
+              "description": {},
+              "color": "#000000",
+              "position": 5,
+              "requires_access_code": false,
+              "attendee_signup_required": false
+            },
+            "tags": [],
+            "state": "submitted",
+            "abstract": "Made-up abstract 32",
+            "description": "Made-up description 33",
+            "duration": 12,
+            "slot_count": 6,
+            "attendee_signup_required": null,
+            "attendee_signup_capacity": null,
+            "signup_status": null,
+            "content_locale": "en",
+            "do_not_record": false,
+            "image": null,
+            "resources": [],
+            "slots": [
+              13
+            ],
+            "answers": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "submissions detail",
+      "method": "GET",
+      "path": "events/{event}/submissions/PUBLIC1/",
+      "query": {
+        "expand": "speakers,submission_type,track,tags,answers.question,resources"
+      },
+      "status": 200,
+      "body": {
+        "code": "PUBLIC1",
+        "title": "Made-up title 7",
+        "speakers": [
+          {
+            "code": "PUBLIC2",
+            "name": "Made-up name 8",
+            "biography": "Made-up biography 9",
+            "submissions": [],
+            "avatar_url": null,
+            "answers": []
+          },
+          {
+            "code": "PUBLIC3",
+            "name": "Made-up name 10",
+            "biography": "Made-up biography 11",
+            "submissions": [],
+            "avatar_url": null,
+            "answers": []
+          }
+        ],
+        "submission_type": {
+          "id": 2,
+          "name": {
+            "en": "Made-up name 12"
+          },
+          "default_duration": 3,
+          "deadline": null,
+          "requires_access_code": false,
+          "attendee_signup_required": false
+        },
+        "track": {
+          "id": 4,
+          "name": {
+            "de": "Made-up name 13"
+          },
+          "description": {},
+          "color": "#000000",
+          "position": 5,
+          "requires_access_code": false,
+          "attendee_signup_required": false
+        },
+        "tags": [],
+        "state": "submitted",
+        "abstract": "Made-up abstract 14",
+        "description": "Made-up description 15",
+        "duration": 3,
+        "slot_count": 6,
+        "attendee_signup_required": null,
+        "attendee_signup_capacity": null,
+        "signup_status": null,
+        "content_locale": "en",
+        "do_not_record": false,
+        "image": null,
+        "resources": [
+          {
+            "id": 7,
+            "resource": "https://example.org/6",
+            "description": "Made-up description 34",
+            "is_public": true
+          }
+        ],
+        "slots": [
+          8
+        ],
+        "answers": []
+      }
+    },
+    {
+      "name": "submissions detail 404",
+      "method": "GET",
+      "path": "events/{event}/submissions/NOSUCH/",
+      "query": {
+        "expand": "speakers,submission_type,track,tags,answers.question,resources"
+      },
+      "status": 404,
+      "body": {
+        "detail": "No Submission matches the given query."
+      }
+    }
+  ]
+}

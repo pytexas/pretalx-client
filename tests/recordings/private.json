@@ -1,0 +1,351 @@
+{
+  "source": "stand-in, written by hand from pretalx's serializers",
+  "recordings": [
+    {
+      "name": "reviews page 1",
+      "method": "GET",
+      "path": "events/{event}/reviews/",
+      "query": {
+        "expand": "user,submission,scores.category",
+        "page": "1",
+        "page_size": "2"
+      },
+      "status": 200,
+      "body": {
+        "count": 3,
+        "next": "https://example.org/1",
+        "previous": null,
+        "results": [
+          {
+            "id": 2,
+            "submission": {
+              "code": "PRIVATE1",
+              "title": "Made-up title 1",
+              "speakers": [
+                "PRIVATE2"
+              ],
+              "submission_type": 3,
+              "track": 4,
+              "tags": [
+                5
+              ],
+              "state": "submitted",
+              "abstract": "Made-up abstract 2",
+              "description": "Made-up description 3",
+              "duration": 6,
+              "slot_count": 2,
+              "attendee_signup_required": null,
+              "attendee_signup_capacity": null,
+              "signup_status": null,
+              "content_locale": "en",
+              "do_not_record": false,
+              "image": null,
+              "resources": [
+                7
+              ],
+              "answers": [
+                8
+              ]
+            },
+            "text": "Made-up text 4",
+            "score": "1.00",
+            "scores": [
+              {
+                "id": 9,
+                "category": {
+                  "id": 10,
+                  "name": {
+                    "en": "Made-up name 5"
+                  },
+                  "weight": "2.00",
+                  "required": true,
+                  "active": true,
+                  "limit_tracks": [],
+                  "is_independent": false
+                },
+                "value": "1.00",
+                "label": "Made-up label 6"
+              },
+              {
+                "id": 11,
+                "category": {
+                  "id": 12,
+                  "name": {
+                    "en": "Made-up name 7"
+                  },
+                  "weight": "2.00",
+                  "required": false,
+                  "active": true,
+                  "limit_tracks": [],
+                  "is_independent": false
+                },
+                "value": "1.00",
+                "label": "Made-up label 8"
+              }
+            ],
+            "answers": [],
+            "user": {
+              "code": "PRIVATE3",
+              "name": "Made-up name 9",
+              "email": "person1@example.org"
+            }
+          },
+          {
+            "id": 13,
+            "submission": {
+              "code": "PRIVATE1",
+              "title": "Made-up title 1",
+              "speakers": [
+                "PRIVATE2"
+              ],
+              "submission_type": 3,
+              "track": 4,
+              "tags": [
+                5
+              ],
+              "state": "submitted",
+              "abstract": "Made-up abstract 2",
+              "description": "Made-up description 3",
+              "duration": 6,
+              "slot_count": 2,
+              "attendee_signup_required": null,
+              "attendee_signup_capacity": null,
+              "signup_status": null,
+              "content_locale": "en",
+              "do_not_record": false,
+              "image": null,
+              "resources": [
+                7
+              ],
+              "answers": [
+                8
+              ]
+            },
+            "text": "Made-up text 10",
+            "score": "3.00",
+            "scores": [
+              {
+                "id": 14,
+                "category": {
+                  "id": 10,
+                  "name": {
+                    "en": "Made-up name 5"
+                  },
+                  "weight": "2.00",
+                  "required": true,
+                  "active": true,
+                  "limit_tracks": [],
+                  "is_independent": false
+                },
+                "value": "3.00",
+                "label": "Made-up label 11"
+              }
+            ],
+            "answers": [],
+            "user": {
+              "code": "PRIVATE4",
+              "name": "Made-up name 12",
+              "email": "person2@example.org"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "reviews page 2",
+      "method": "GET",
+      "path": "events/{event}/reviews/",
+      "query": {
+        "expand": "user,submission,scores.category",
+        "page": "2",
+        "page_size": "2"
+      },
+      "status": 200,
+      "body": {
+        "count": 3,
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": 1,
+            "submission": {
+              "code": "PRIVATE5",
+              "title": "Made-up title 13",
+              "speakers": [
+                "PRIVATE6"
+              ],
+              "submission_type": 3,
+              "track": 4,
+              "tags": [
+                5
+              ],
+              "state": "submitted",
+              "abstract": "Made-up abstract 14",
+              "description": "Made-up description 15",
+              "duration": 6,
+              "slot_count": 2,
+              "attendee_signup_required": null,
+              "attendee_signup_capacity": null,
+              "signup_status": null,
+              "content_locale": "en",
+              "do_not_record": false,
+              "image": null,
+              "resources": [
+                7
+              ],
+              "answers": [
+                8
+              ]
+            },
+            "text": "Made-up text 16",
+            "score": "1.00",
+            "scores": [
+              {
+                "id": 9,
+                "category": {
+                  "id": 10,
+                  "name": {
+                    "en": "Made-up name 5"
+                  },
+                  "weight": "2.00",
+                  "required": true,
+                  "active": true,
+                  "limit_tracks": [],
+                  "is_independent": false
+                },
+                "value": "1.00",
+                "label": "Made-up label 6"
+              }
+            ],
+            "answers": [],
+            "user": {
+              "code": "PRIVATE3",
+              "name": "Made-up name 9",
+              "email": "person1@example.org"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "submissions detail",
+      "method": "GET",
+      "path": "events/{event}/submissions/PRIVATE1/",
+      "query": {
+        "expand": "speakers,submission_type,track,tags,answers.question,resources"
+      },
+      "status": 200,
+      "body": {
+        "code": "PRIVATE1",
+        "title": "Made-up title 1",
+        "speakers": [
+          {
+            "code": "PRIVATE2",
+            "name": "Made-up name 17",
+            "biography": "Made-up biography 18",
+            "submissions": [
+              "PRIVATE1"
+            ],
+            "avatar_url": null,
+            "answers": [],
+            "email": "person3@example.org",
+            "timezone": "Made-up timezone 19",
+            "locale": "en",
+            "is_managed": false,
+            "has_arrived": false,
+            "availabilities": [],
+            "internal_notes": null
+          }
+        ],
+        "submission_type": {
+          "id": 3,
+          "name": {
+            "en": "Made-up name 20"
+          },
+          "default_duration": 6,
+          "deadline": null,
+          "requires_access_code": false,
+          "attendee_signup_required": false
+        },
+        "track": {
+          "id": 4,
+          "name": {
+            "en": "Made-up name 21"
+          },
+          "description": {},
+          "color": "#000000",
+          "position": 15,
+          "requires_access_code": false,
+          "attendee_signup_required": false
+        },
+        "tags": [
+          {
+            "id": 5,
+            "tag": "Made-up tag 22",
+            "description": {},
+            "color": "#000000",
+            "is_public": false
+          }
+        ],
+        "state": "submitted",
+        "abstract": "Made-up abstract 2",
+        "description": "Made-up description 3",
+        "duration": 6,
+        "slot_count": 2,
+        "attendee_signup_required": null,
+        "attendee_signup_capacity": null,
+        "signup_status": null,
+        "content_locale": "en",
+        "do_not_record": false,
+        "image": null,
+        "resources": [
+          {
+            "id": 7,
+            "resource": "https://example.org/2",
+            "description": "Made-up description 23",
+            "is_public": true
+          }
+        ],
+        "answers": [
+          {
+            "id": 8,
+            "question": {
+              "id": 16,
+              "identifier": "PRIVATE7",
+              "question": {
+                "en": "Made-up question 24"
+              }
+            },
+            "answer": "Made-up answer 25",
+            "answer_file": null,
+            "submission": "PRIVATE1",
+            "review": null,
+            "person": null,
+            "options": []
+          }
+        ],
+        "slots": [],
+        "pending_state": null,
+        "is_featured": false,
+        "notes": "Made-up notes 26",
+        "internal_notes": "Made-up internal_notes 27",
+        "access_code": null,
+        "review_code": "Made-up review_code 28",
+        "anonymised_data": {},
+        "reviews": [
+          2,
+          13
+        ],
+        "assigned_reviewers": [
+          "PRIVATE3"
+        ],
+        "is_anonymised": false,
+        "median_score": 2.5,
+        "mean_score": 2.5,
+        "created": "2027-01-01T00:00:00Z",
+        "updated": "2027-01-01T00:00:00Z",
+        "invitations": []
+      }
+    }
+  ]
+}
