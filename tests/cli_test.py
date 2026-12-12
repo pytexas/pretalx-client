@@ -1,0 +1,266 @@
+"""Tests for the command line, run in process against recorded responses."""
+
+import io
+import json
+
+import pytest
+
+from pretalx.cli import main
+from pretalx.config import save_event
+
+from .recording import RecordingSet
+
+pytestmark = pytest.mark.usefixtures('cli_env')
+
+PUBLIC = {r.name: r for r in RecordingSet.load('public').recordings}
+PRIVATE = {r.name: r for r in RecordingSet.load('private').recordings}
+SUBMISSION = PRIVATE['submissions detail'].body
+CODE = SUBMISSION['code']
+
+
+def test_submissions_prints_table(capsys):
+    """Test that the table shows names instead of IDs."""
+    # Act
+    code = main(['submissions'])
+
+    # Assert
+    out = capsys.readouterr().out
+    assert code == 0
+    recorded = PUBLIC['submissions page 1'].body['results'][0]
+    assert recorded['title'] in out
+    assert recorded['speakers'][0]['name'] in out
+    assert next(iter(recorded['submission_type']['name'].values())) in out
+
+
+def test_show_prints_details(capsys):
+    """Test that a submission is shown with its speakers' biographies."""
+    # Act
+    main(['show', CODE])
+
+    # Assert
+    out = capsys.readouterr().out
+    assert SUBMISSION['abstract'] in out
+    assert SUBMISSION['speakers'][0]['biography'] in out
+
+
+def test_control_characters_are_not_printed(fake, capsys):
+    """Test that a submitter can't send escape codes to a reviewer's terminal."""
+    # Arrange
+    fake.answer_next(200, {**SUBMISSION, 'abstract': 'Red \x1b[31malert'})
+
+    # Act
+    main(['show', CODE])
+
+    # Assert
+    assert 'Red [31malert' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('args', [['show', CODE], ['reviews']])
+def test_json_is_valid_and_has_no_emails(args, capsys):
+    """Test that JSON output parses, and leaves out speakers' and reviewers' email addresses."""
+    # Act
+    main([*args, '--json'])
+
+    # Assert
+    out = capsys.readouterr().out
+    assert json.loads(out)
+    assert '@' in json.dumps([r.body for r in PRIVATE.values()])
+    assert '@' not in out
+
+
+def test_reviews_full_prints_text(capsys):
+    """Test that --full shows review text and scores."""
+    # Act
+    main(['reviews', '--full'])
+
+    # Assert
+    out = capsys.readouterr().out
+    review = PRIVATE['reviews page 1'].body['results'][0]
+    score = review['scores'][0]
+    assert review['text'] in out
+    assert f'{next(iter(score["category"]["name"].values()))}: {score["value"]}' in out
+
+
+def test_post_review_sends_text_and_scores(fake, client, capsys, monkeypatch):
+    """Test that a review with text from stdin and a named score is posted."""
+    # Arrange
+    monkeypatch.setattr('sys.stdin', io.StringIO('Great fit.\n\nAccept it.\n'))
+    score = client.find_scores()[0]
+
+    # Act
+    code = main(['post-review', CODE, '-s', f'{score.category.name}={score.value}', '-f', '-'])
+
+    # Assert
+    assert code == 0
+    assert fake.requests[-1].body == {'submission': CODE, 'text': 'Great fit.\n\nAccept it.', 'scores': [score.id]}
+    assert 'Posted review 99' in capsys.readouterr().out
+
+
+def test_post_review_dry_run_posts_nothing(fake, capsys):
+    """Test that a dry run shows the review and only reads from pretalx."""
+    # Act
+    main(['post-review', CODE, '-s', '11', '-t', 'Nice.', '--dry-run'])
+
+    # Assert
+    assert {r.method for r in fake.requests} == {'GET'}
+    assert SUBMISSION['title'] in capsys.readouterr().out
+
+
+def test_empty_review_is_refused(fake, capsys):
+    """Test that a review with neither text nor scores isn't sent."""
+    # Act
+    code = main(['post-review', CODE, '-t', '  '])
+
+    # Assert
+    assert code == 1
+    assert not fake.requests
+    assert 'Nothing to post' in capsys.readouterr().err
+
+
+def test_login_saves_token_for_one_server(fake, capsys, monkeypatch):
+    """Test that a saved token is used for its own server, is never printed, and isn't sent to another server."""
+    # Arrange
+    monkeypatch.delenv('PRETALX_TOKEN')
+    monkeypatch.setattr('sys.stdin', io.StringIO('saved-token\n'))
+
+    # Act
+    login_code = main(['login'])
+    show_code = main(['show', CODE])
+
+    # Assert
+    assert (login_code, show_code) == (0, 0)
+    assert fake.requests[0].authorization == 'Token saved-token'
+    output = capsys.readouterr()
+    assert 'saved-token' not in output.out + output.err
+    with pytest.raises(SystemExit):
+        main(['show', CODE, '--url', 'https://other.example.org'])
+
+
+def test_environment_token_wins_over_saved_one(fake, monkeypatch):
+    """Test that PRETALX_TOKEN overrides the saved token."""
+    # Arrange
+    monkeypatch.setattr('sys.stdin', io.StringIO('saved-token'))
+    main(['login'])
+
+    # Act
+    main(['show', CODE])
+
+    # Assert
+    assert fake.requests[0].authorization == 'Token test-token'
+
+
+def test_logout_deletes_token(memory_keyring, capsys, monkeypatch):
+    """Test that logging out deletes the saved token, and doing it again is harmless."""
+    # Arrange
+    monkeypatch.setattr('sys.stdin', io.StringIO('saved-token'))
+    main(['login'])
+
+    # Act
+    codes = [main(['logout']), main(['logout'])]
+
+    # Assert
+    assert codes == [0, 0]
+    assert not memory_keyring.passwords
+    assert 'There is no saved token' in capsys.readouterr().out
+
+
+def test_missing_token_is_a_usage_error(capsys, monkeypatch):
+    """Test that the CLI says how to log in when there's no token."""
+    # Arrange
+    monkeypatch.delenv('PRETALX_TOKEN')
+
+    # Act and Assert
+    with pytest.raises(SystemExit):
+        main(['submissions'])
+    assert 'pretalx login' in capsys.readouterr().err
+
+
+# region Events
+
+
+def _event(slug: str, is_public: bool, date: str) -> dict[str, object]:
+    """Build an event as pretalx lists it."""
+    return {'slug': slug, 'name': {'en': slug}, 'is_public': is_public, 'date_from': date, 'date_to': date}
+
+
+def test_events_search_prints_matches(fake, capsys):
+    """Test that a search is passed on to pretalx, and works with no event chosen."""
+    # Act
+    code = main(['events', '-q', 'democon'])
+
+    # Assert
+    assert code == 0
+    assert PUBLIC['events'].body[0]['slug'] in capsys.readouterr().out
+
+
+def test_events_hides_past_public_events(fake, capsys):
+    """Test that past public events are left out, but a past private one isn't, since it's the user's."""
+    # Arrange
+    events = [
+        _event('upcoming', True, '2099-01-01'),
+        _event('past', True, '2020-01-01'),
+        _event('mine', False, '2020-01-01'),
+    ]
+    fake.answer_next(200, events)
+    fake.answer_next(200, events)
+
+    # Act
+    main(['events', '--json'])
+    default = [e['slug'] for e in json.loads(capsys.readouterr().out)]
+    main(['events', '--json', '--all'])
+    everything = [e['slug'] for e in json.loads(capsys.readouterr().out)]
+
+    # Assert
+    assert default == ['upcoming', 'mine']
+    assert everything == ['upcoming', 'past', 'mine']
+
+
+def test_chosen_event_is_used_until_logout(fake, state_path, capsys, monkeypatch):
+    """Test that use-event sets the event for later commands, and logging out forgets it."""
+    # Arrange
+    monkeypatch.delenv('PRETALX_EVENT')
+    slug = PUBLIC['event detail'].body['slug']
+
+    # Act
+    main(['use-event', slug])
+    main(['show', CODE])
+    saved = json.loads(state_path.read_text())
+    main(['logout'])
+
+    # Assert
+    assert fake.requests[-1].event == slug
+    assert saved == {'events': {fake.url: slug}}
+    assert not state_path.exists()
+    with pytest.raises(SystemExit):
+        main(['show', CODE])
+    assert 'no event chosen' in capsys.readouterr().err
+
+
+def test_unknown_event_is_not_saved(fake, state_path, capsys):
+    """Test that a mistyped slug is an error that leaves the current event alone."""
+    # Arrange
+    fake.answer_next(404, {'detail': 'Not found.'})
+
+    # Act
+    code = main(['use-event', 'nope'])
+
+    # Assert
+    assert code == 1
+    assert not state_path.exists()
+    assert "No event 'nope'" in capsys.readouterr().err
+
+
+def test_logout_keeps_other_servers_event(state_path):
+    """Test that logging out of one server doesn't forget the event chosen on another."""
+    # Arrange
+    save_event('https://one.example.org', 'one')
+    save_event('https://two.example.org/', 'two')
+
+    # Act
+    main(['logout', '--url', 'https://one.example.org'])
+
+    # Assert
+    assert json.loads(state_path.read_text()) == {'events': {'https://two.example.org': 'two'}}
+
+
+# endregion
