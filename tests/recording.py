@@ -75,7 +75,7 @@ def make_private_calls(client: PretalxClient) -> None:
 CALLS: dict[str, Callable[[PretalxClient], None]] = {'public': make_public_calls, 'private': make_private_calls}
 
 
-def generic_path(url_path: str) -> str:
+def generalize_path(url_path: str) -> str:
     """Turn a URL's path into a recording's: without `/api/`, and with `{event}` for the event's slug."""
     return re.sub(r'^events/[^/]+/', 'events/{event}/', url_path.partition('/api/')[2])
 
@@ -94,7 +94,7 @@ def capture(client: PretalxClient, make_calls: Callable[[PretalxClient], None]) 
 
     def keep(response: Response, **_: object) -> None:
         url = urlsplit(response.url)
-        path = generic_path(url.path)
+        path = generalize_path(url.path)
         query = dict(parse_qsl(url.query))
         resource, *code = path.removeprefix('events/{event}/').strip('/').split('/')
         name = f'{resource} page {query["page"]}' if 'page' in query else f'{resource} detail' if code else resource
@@ -160,7 +160,16 @@ class Scrubber:
         self._replacements: dict[tuple[str, Any], Any] = {}
 
     def _replace(self, kind: str, value: Any, make: Callable[[int], Any]) -> Any:  # noqa: ANN401
-        """Get a value's replacement, making one from a counter the first time."""
+        """Get a value's replacement, making one the first time.
+
+        Args:
+            kind: What the value is, since each kind is counted separately.
+            value: The real value.
+            make: Makes a replacement from a number that's new for this kind.
+
+        Returns:
+            The replacement.
+        """
         if (kind, value) not in self._replacements:
             count = sum(k == kind for k, _ in self._replacements)
             self._replacements[kind, value] = make(count + 1)
@@ -196,6 +205,9 @@ class Scrubber:
 
         Returns:
             New JSON with the same keys and types.
+
+        Raises:
+            TypeError: The value isn't something JSON can hold.
         """
         match value:
             case dict():
@@ -263,7 +275,7 @@ def _json_type(value: Any) -> str:  # noqa: ANN401
     return names[type(value)]
 
 
-def shape_differences(recorded: Any, live: Any, path: str = '') -> list[str]:  # noqa: ANN401
+def compare_shapes(recorded: Any, live: Any, path: str = '') -> list[str]:  # noqa: ANN401
     """Compare the keys and types in two JSON values, but not the values themselves.
 
     Null matches any type, and so does an empty list any list. Every live list item is compared with the first
@@ -288,10 +300,10 @@ def shape_differences(recorded: Any, live: Any, path: str = '') -> list[str]:  #
         differences += [f'{where}: new key {k!r}' for k in sorted(live.keys() - recorded.keys())]
         differences += [f'{where}: missing key {k!r}' for k in sorted(recorded.keys() - live.keys())]
         for key in sorted(recorded.keys() & live.keys()):
-            differences += shape_differences(recorded[key], live[key], f'{path}.{key}'.lstrip('.'))
+            differences += compare_shapes(recorded[key], live[key], f'{path}.{key}'.lstrip('.'))
     elif isinstance(recorded, list) and recorded:
         for item in live:
-            differences += shape_differences(recorded[0], item, f'{path}[]')
+            differences += compare_shapes(recorded[0], item, f'{path}[]')
     return list(dict.fromkeys(differences))
 
 

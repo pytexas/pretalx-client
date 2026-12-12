@@ -186,7 +186,16 @@ def test_missing_token_is_a_usage_error(capsys, monkeypatch):
 
 
 def _event(slug: str, is_public: bool, date: str) -> dict[str, object]:
-    """Build an event as pretalx lists it."""
+    """Build an event as pretalx lists it.
+
+    Args:
+        slug: The event's slug, also used as its name.
+        is_public: Whether everyone can see the event.
+        date: The event's only day, in ISO format.
+
+    Returns:
+        The event's JSON.
+    """
     return {'slug': slug, 'name': {'en': slug}, 'is_public': is_public, 'date_from': date, 'date_to': date}
 
 

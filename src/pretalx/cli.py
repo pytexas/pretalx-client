@@ -75,7 +75,7 @@ def _name(value: object) -> str | None:
             return getattr(value, 'name', None) or getattr(value, 'code', None) or str(value)
 
 
-def _names(values: Iterable[object]) -> str | None:
+def _join_names(values: Iterable[object]) -> str | None:
     """Join the names of linked objects, or return None if there are none."""
     return ', '.join(filter(None, map(_name, values))) or None
 
@@ -90,10 +90,10 @@ def _print_submission(submission: Submission) -> None:
     fields = {
         'State': submission.state,
         'Pending state': submission.pending_state,
-        'Speakers': _names(submission.speakers),
+        'Speakers': _join_names(submission.speakers),
         'Type': _name(submission.submission_type),
         'Track': _name(submission.track),
-        'Tags': _names(submission.tags),
+        'Tags': _join_names(submission.tags),
         'Duration': f'{submission.duration} minutes' if submission.duration else None,
         'Language': submission.content_locale,
         'Mean score': submission.mean_score,
@@ -159,7 +159,7 @@ def list_submissions(client: PretalxClient, args: argparse.Namespace) -> None:
     _print_table(
         ('CODE', 'STATE', 'MEAN', 'TYPE', 'TRACK', 'SPEAKERS', 'TITLE'),
         (
-            (s.code, s.state, s.mean_score, _name(s.submission_type), _name(s.track), _names(s.speakers), s.title)
+            (s.code, s.state, s.mean_score, _name(s.submission_type), _name(s.track), _join_names(s.speakers), s.title)
             for s in submissions
         ),
     )

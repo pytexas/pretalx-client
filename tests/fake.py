@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Self
 from urllib.parse import parse_qs, urlsplit
 
-from .recording import Recording, RecordingSet, generic_path
+from .recording import Recording, RecordingSet, generalize_path
 
 
 @dataclass(frozen=True)
@@ -71,14 +71,18 @@ class FakePretalx:
         self._answers.append(Answer(status, body, headers or {}))
 
     def _find(self, request: Request) -> Recording | None:
-        """Find the recording of a request. The page size may differ, since the recorder uses a tiny one."""
+        """Find the recording of a request. The page size may differ, since the recorder uses a tiny one.
 
-        def without_page_size(query: dict[str, Any]) -> dict[str, Any]:
+        Returns:
+            The recording, or None if the request was never recorded.
+        """
+
+        def drop_page_size(query: dict[str, Any]) -> dict[str, Any]:
             return {k: v for k, v in query.items() if k != 'page_size'}
 
-        query = without_page_size({k: ','.join(v) for k, v in request.query.items()})
+        query = drop_page_size({k: ','.join(v) for k, v in request.query.items()})
         for recording in self._recordings:
-            if (recording.method, recording.path, without_page_size(recording.query)) == (
+            if (recording.method, recording.path, drop_page_size(recording.query)) == (
                 request.method,
                 request.path,
                 query,
@@ -108,7 +112,7 @@ class FakePretalx:
                     Request(
                         method=self.command,
                         event=url.path.removeprefix('/api/events/').partition('/')[0] or None,
-                        path=generic_path(url.path),
+                        path=generalize_path(url.path),
                         query=parse_qs(url.query),
                         authorization=self.headers.get('Authorization'),
                         body=json.loads(raw) if raw else None,

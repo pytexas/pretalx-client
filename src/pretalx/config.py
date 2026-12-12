@@ -35,7 +35,7 @@ def load_settings() -> dict[str, str]:
 
 # region Tokens
 # Tokens and events are stored by server address, so a token is never sent to a server it wasn't saved for.
-def _account(base_url: str) -> str:
+def _name_account(base_url: str) -> str:
     """Name the entry for a server."""
     return base_url.rstrip('/').lower()
 
@@ -53,7 +53,7 @@ def find_token(settings: dict[str, str], base_url: str) -> str | None:
     if token := settings.get('PRETALX_TOKEN'):
         return token
     try:
-        return keyring.get_password(KEYRING_SERVICE, _account(base_url))
+        return keyring.get_password(KEYRING_SERVICE, _name_account(base_url))
     except NoKeyringError:
         return None
 
@@ -65,7 +65,7 @@ def save_token(base_url: str, token: str) -> None:
         base_url: The server's address.
         token: The token.
     """
-    keyring.set_password(KEYRING_SERVICE, _account(base_url), token)
+    keyring.set_password(KEYRING_SERVICE, _name_account(base_url), token)
 
 
 def delete_token(base_url: str) -> bool:
@@ -77,9 +77,9 @@ def delete_token(base_url: str) -> bool:
     Returns:
         Whether there was one to delete.
     """
-    if keyring.get_password(KEYRING_SERVICE, _account(base_url)) is None:
+    if keyring.get_password(KEYRING_SERVICE, _name_account(base_url)) is None:
         return False
-    keyring.delete_password(KEYRING_SERVICE, _account(base_url))
+    keyring.delete_password(KEYRING_SERVICE, _name_account(base_url))
     return True
 
 
@@ -114,7 +114,7 @@ def find_event(settings: dict[str, str], base_url: str) -> str | None:
     Returns:
         The event's slug, or None if there isn't one.
     """
-    return settings.get('PRETALX_EVENT') or _load_events().get(_account(base_url))
+    return settings.get('PRETALX_EVENT') or _load_events().get(_name_account(base_url))
 
 
 def save_event(base_url: str, slug: str) -> None:
@@ -124,7 +124,7 @@ def save_event(base_url: str, slug: str) -> None:
         base_url: The server's address.
         slug: The event's slug.
     """
-    _save_events(_load_events() | {_account(base_url): slug})
+    _save_events(_load_events() | {_name_account(base_url): slug})
 
 
 def delete_event(base_url: str) -> bool:
@@ -137,7 +137,7 @@ def delete_event(base_url: str) -> bool:
         Whether there was one to forget.
     """
     events = _load_events()
-    if events.pop(_account(base_url), None) is None:
+    if events.pop(_name_account(base_url), None) is None:
         return False
     _save_events(events)
     return True

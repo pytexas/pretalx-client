@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from .recording import Recording, RecordingSet, scrub, shape_differences
+from .recording import Recording, RecordingSet, compare_shapes, scrub
 
 REAL = {
     'count': 80,
@@ -26,7 +26,16 @@ REAL = {
 
 
 def _recording(path: str, query: dict[str, str], body: object) -> Recording:
-    """Build a recording of a successful GET."""
+    """Build a recording of a successful GET.
+
+    Args:
+        path: The recording's path.
+        query: The query parameters.
+        body: The response's JSON.
+
+    Returns:
+        The recording.
+    """
     return Recording(name='x', method='GET', path=path, query=query, status=200, body=body)
 
 
@@ -53,7 +62,7 @@ def test_scrub_keeps_shape_and_references():
     )
 
     # Assert
-    assert shape_differences(REAL, reviews.body) == []
+    assert compare_shapes(REAL, reviews.body) == []
     code = reviews.body['results'][0]['submission']['code']
     assert detail.path == f'events/{{event}}/submissions/{code}/'
     assert detail.body == {'code': code}
@@ -71,10 +80,10 @@ def test_scrub_keeps_shape_and_references():
         ({'abc': [{'old': 1, 'kept': 1}]}, {'abc': [{'kept': 1}] * 2}, ["abc[]: missing key 'old'"]),
     ],
 )
-def test_shape_differences(recorded, live, differences):
+def test_compare_shapes(recorded, live, differences):
     """Test that changed keys and types are reported once, and changed values aren't."""
     # Act and Assert
-    assert shape_differences(recorded, live) == differences
+    assert compare_shapes(recorded, live) == differences
 
 
 @pytest.mark.parametrize('name', ['public', 'private', 'posted'])
