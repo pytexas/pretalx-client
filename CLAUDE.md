@@ -1,6 +1,6 @@
 # pretalx
 
-Python client and `pretalx` command line for the review parts of the pretalx API. `README.md` covers usage and the API's limits. `CONTRIBUTING.md` covers the tests, recordings and drift checks.
+Python client and `pretalx` command line for the review parts of the pretalx API. `README.md` covers usage and the API's limits. `CONTRIBUTING.md` covers the tests, recordings and drift checks. Read `STYLE.md` before writing code, docs or commits, and follow it.
 
 ## Commands
 

@@ -18,7 +18,7 @@ uv run ty check src
 uv run pytest
 ```
 
-Add tests for what you change. If a command's options or output change, update `README.md` and the skills in `.claude/skills/` too.
+Follow the [style guide](STYLE.md), and add tests for what you change. If a command's options or output change, update `README.md` and the skills in `.claude/skills/` too.
 
 ## Keep private data out
 
