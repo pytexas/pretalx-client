@@ -50,9 +50,8 @@ class Server(BaseModel):
     """The software a pretalx server runs."""
 
     version: str
-    api_version: str | None = (
-        None  # The server's current one. A token can be set to another, which pretalx doesn't say.
-    )
+    # The server's current version. A token can be set to use another, which pretalx doesn't say.
+    api_version: str | None = None
 
 
 class AccessReport(BaseModel):
