@@ -201,8 +201,10 @@ def log_to_outputs(args: argparse.Namespace) -> Generator[None]:
         Nothing.
     """
     levels = dict(args.logger)
-    if not levels.keys() & {'', 'pretalx', CLI_LOGGER}:
-        levels[CLI_LOGGER] = args.log_cli_level
+    if CLI_LOGGER not in levels:
+        # A parent's level can show more of the command's output, such as pretalx=DEBUG, but never hide its results.
+        parent_level = levels.get('pretalx', levels.get('', args.log_cli_level))
+        levels[CLI_LOGGER] = min(args.log_cli_level, parent_level)
 
     handlers = [_build_console_handler(stream, args, levels) for stream in (sys.stdout, sys.stderr)]
     lowest = min(levels.values())

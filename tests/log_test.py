@@ -69,6 +69,28 @@ def test_closest_logger_decides_level(capsys):
     assert not capsys.readouterr().err
 
 
+@pytest.mark.parametrize('logger', ['pretalx=WARNING', 'root=ERROR'])
+def test_parent_logger_does_not_hide_results(logger, capsys):
+    """Test that asking for a parent logger's warnings still shows the command's results."""
+    # Act
+    main(['show', CODE, '--logger', logger])
+
+    # Assert
+    assert capsys.readouterr().out.startswith(f'{CODE}: ')
+
+
+def test_parent_logger_shows_rate_limit_waits(fake, capsys):
+    """Test that the option README.md suggests for seeing waits works."""
+    # Arrange
+    fake.answer_next(429, {'detail': 'Throttled.'}, {'Retry-After': '0'})
+
+    # Act
+    main(['show', CODE, '--logger', 'pretalx=WARNING'])
+
+    # Assert
+    assert 'Rate limited' in capsys.readouterr().err
+
+
 def test_cli_log_level_hides_results(capsys):
     """Test that --log-cli-level sets the level of the command's own output."""
     # Act
