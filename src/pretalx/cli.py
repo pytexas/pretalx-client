@@ -7,7 +7,7 @@ import json
 import logging
 import os
 import sys
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from http import HTTPStatus
 from pathlib import Path
 
@@ -18,9 +18,31 @@ from requests import RequestException
 from .api import BASE_URL, SCORE_ID_HELP, ApiError, PretalxClient, PretalxError
 from .config import delete_event, delete_token, find_event, find_token, load_settings, save_event, save_token
 from .log import add_logging_options, log_to_outputs
-from .models import Answer, NamedObject, Resource, Review, Reviewer, ScoreCategory, Submission, SubmissionState, Tag
+from .models import (
+    AccessReport,
+    Answer,
+    NamedObject,
+    Resource,
+    Review,
+    Reviewer,
+    ScoreCategory,
+    Submission,
+    SubmissionState,
+    Tag,
+)
 
 LOG = logging.getLogger(__name__)
+
+# region Constants
+TOKEN_SOURCES = {
+    'PRETALX_TOKEN': 'PRETALX_TOKEN, in the environment or a .env file',
+    'credential manager': 'your system credential manager',
+}
+NOT_EXPOSED = (
+    "pretalx's API doesn't say whose token this is, when it expires, which events it covers, or whether it can post "
+    'reviews.'
+)
+# endregion
 
 
 # region Output
@@ -316,6 +338,110 @@ def use_event(client: PretalxClient, args: argparse.Namespace) -> None:
         LOG.warning("Your token can't read this event's submissions. %s", e)
 
 
+def _can_list(items: Iterator[BaseModel]) -> bool:
+    """Check whether the token may read a list, by requesting its first page.
+
+    Args:
+        items: The list, not yet requested.
+
+    Returns:
+        Whether pretalx allowed it.
+
+    Raises:
+        ApiError: pretalx answered with an error other than a refusal.
+    """
+    try:
+        next(items, None)
+    except ApiError as e:
+        if e.status_code != HTTPStatus.FORBIDDEN:
+            raise
+        return False
+    return True
+
+
+def _report_access(client: PretalxClient, args: argparse.Namespace) -> AccessReport:
+    """Find out what the token can do.
+
+    Args:
+        client: The client to use.
+        args: The parsed arguments.
+
+    Returns:
+        The report.
+
+    Raises:
+        PretalxError: pretalx rejected the token.
+        ApiError: pretalx answered with any other error.
+    """
+    # find_token and find_event prefer the settings too.
+    is_saved = not args.settings.get('PRETALX_TOKEN')
+    token_source = 'credential manager' if is_saved else 'PRETALX_TOKEN'
+    try:
+        server = client.get_server()
+    except ApiError as e:
+        if e.status_code != HTTPStatus.UNAUTHORIZED:
+            raise
+        fix = 'run "pretalx login"' if is_saved else 'change PRETALX_TOKEN'
+        msg = (
+            f'{client.base_url} rejected the token from {TOKEN_SOURCES[token_source]} ({e.detail}) It may be mistyped, '
+            f'expired or revoked. Check it at {client.base_url}/orga/me, then {fix}.'
+        )
+        raise PretalxError(msg) from e
+
+    report = AccessReport(
+        url=client.base_url,
+        version=server.version,
+        api_version=server.api_version,
+        token_source=token_source,
+    )
+    if not client.event:
+        return report
+
+    report.event = client.event
+    if args.event:
+        report.event_source = '--event'
+    else:
+        report.event_source = 'PRETALX_EVENT' if args.settings.get('PRETALX_EVENT') else 'use-event'
+    try:
+        report.event_name = client.get_event().name
+    except ApiError as e:
+        if e.status_code != HTTPStatus.NOT_FOUND:
+            raise
+        return report
+    report.can_list_submissions = _can_list(client.list_submissions())
+    report.can_list_reviews = _can_list(client.list_reviews())
+    return report
+
+
+def show_access(client: PretalxClient, args: argparse.Namespace) -> None:
+    """Show the server, where the token and event come from, and what the token can read.
+
+    Args:
+        client: The client to use.
+        args: The parsed arguments.
+    """
+    report = _report_access(client, args)
+    if args.json:
+        _show_json(report)
+        return
+
+    fields = {
+        'Server': f'{report.url} (pretalx {report.version}, API {report.api_version or "version unknown"})',
+        'Token': f'accepted, from {TOKEN_SOURCES[report.token_source]}',
+    }
+    if not report.event:
+        fields['Event'] = 'none chosen. Run "pretalx use-event SLUG", or use --event.'
+    elif report.event_name is None:
+        fields['Event'] = f"{report.event}, from {report.event_source}. No such event, or your token can't see it."
+    else:
+        fields['Event'] = f'{report.event}: {report.event_name}, from {report.event_source}'
+        fields['List submissions'] = 'yes' if report.can_list_submissions else 'no'
+        fields['List reviews'] = 'yes' if report.can_list_reviews else 'no'
+    for label, value in fields.items():
+        LOG.info('%-18s%s', f'{label}:', value)
+    LOG.info('\n%s See %s/orga/me.', NOT_EXPOSED, report.url)
+
+
 def login(args: argparse.Namespace) -> None:
     """Ask for an API token and save it in the OS credential manager.
 
@@ -415,6 +541,15 @@ def build_parser(settings: dict[str, str]) -> argparse.ArgumentParser:
 
     command = commands.add_parser('logout', parents=[server], help='Delete your saved API token and event.')
     command.set_defaults(account_func=logout)
+
+    command = commands.add_parser(
+        'status',
+        parents=[common],
+        help='Check your API token, and show what it can read.',
+        description='Check that pretalx accepts your API token, and show where the token and the current event come '
+        f'from, and whether the token can list submissions and reviews. {NOT_EXPOSED}',
+    )
+    command.set_defaults(func=show_access, needs_event=False)
 
     command = commands.add_parser(
         'events',

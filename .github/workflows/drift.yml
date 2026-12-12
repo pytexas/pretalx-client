@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
 
       - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10.4.2  # There are no major version tags after v7.
 
       - name: Run contract tests
         run: uv run pytest --run-live tests/contract_test.py -rs

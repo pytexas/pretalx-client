@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TextIO
 
 CLI_LOGGER = 'pretalx.cli'
+API_LOGGER = 'pretalx.api'
 CONSOLE_FORMAT = '%(message)s'
 FILE_FORMAT = '%(asctime)s %(levelname)s %(name)s %(message)s'
 
@@ -127,7 +128,8 @@ def add_logging_options(parser: argparse.ArgumentParser) -> None:
         type=_parse_level,
         default='INFO',
         metavar='LEVEL',
-        help=f'Lowest level to show from {CLI_LOGGER}. Defaults to INFO. Higher levels hide results.',
+        help=f'Lowest level to show from {CLI_LOGGER}. Defaults to INFO. Higher levels hide results, and ERROR also '
+        'hides rate limit warnings.',
     )
     group.add_argument(
         '--log-cli-format',
@@ -143,8 +145,9 @@ def add_logging_options(parser: argparse.ArgumentParser) -> None:
         action='extend',
         default=[],
         metavar='NAME=LEVEL',
-        help=f'Also show these loggers, each from its own level, such as pretalx=DEBUG. {CLI_LOGGER} is always shown, '
-        'and root means every logger. Put this after the submission code or event slug.',
+        help=f'Also show these loggers, each from its own level, such as pretalx=DEBUG. {CLI_LOGGER} and warnings '
+        f'from {API_LOGGER} are already shown, and root means every logger. Put this after the submission code or '
+        'event slug.',
     )
     group.add_argument(
         '--log-file-path',
@@ -190,6 +193,25 @@ def _build_console_handler(stream: TextIO, args: argparse.Namespace, levels: dic
     return handler
 
 
+def _choose_levels(args: argparse.Namespace) -> dict[str, int]:
+    """Choose which loggers the console shows.
+
+    A logger named in `--logger` gets exactly that level. Otherwise the command's own output and the client's warnings
+    are shown, since a command waiting for a rate limit would look frozen without them.
+
+    Args:
+        args: The parsed logging options.
+
+    Returns:
+        The lowest level to show, by logger name.
+    """
+    levels = dict(args.logger)
+    defaults = {CLI_LOGGER: args.log_cli_level, API_LOGGER: max(args.log_cli_level, logging.WARNING)}
+    # A parent's level can show more than the defaults, such as pretalx=DEBUG, but never hide results or warnings.
+    parent_level = levels.get('pretalx', levels.get('', logging.CRITICAL))
+    return {name: min(level, parent_level) for name, level in defaults.items()} | levels
+
+
 @contextmanager
 def log_to_outputs(args: argparse.Namespace) -> Generator[None]:
     """Send logs to the console, and to a file if one was given, until the context ends.
@@ -200,12 +222,7 @@ def log_to_outputs(args: argparse.Namespace) -> Generator[None]:
     Yields:
         Nothing.
     """
-    levels = dict(args.logger)
-    if CLI_LOGGER not in levels:
-        # A parent's level can show more of the command's output, such as pretalx=DEBUG, but never hide its results.
-        parent_level = levels.get('pretalx', levels.get('', args.log_cli_level))
-        levels[CLI_LOGGER] = min(args.log_cli_level, parent_level)
-
+    levels = _choose_levels(args)
     handlers = [_build_console_handler(stream, args, levels) for stream in (sys.stdout, sys.stderr)]
     lowest = min(levels.values())
     if args.log_file_path:

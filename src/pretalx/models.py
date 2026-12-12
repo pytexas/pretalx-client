@@ -45,6 +45,32 @@ class SubmissionState(StrEnum):
 # endregion
 
 
+# region Server
+class Server(BaseModel):
+    """The software a pretalx server runs."""
+
+    version: str
+    # The server's current version. A token can be set to use another, which pretalx doesn't say.
+    api_version: str | None = None
+
+
+class AccessReport(BaseModel):
+    """What can be found out about a token that pretalx accepts, and the event it's used with."""
+
+    url: str
+    version: str
+    api_version: str | None
+    token_source: str
+    event: str | None = None  # The slug. This and the fields below are None if no event is chosen.
+    event_source: str | None = None
+    event_name: str | None = None  # None if the token's user can't see the event, or it doesn't exist.
+    can_list_submissions: bool | None = None
+    can_list_reviews: bool | None = None
+
+
+# endregion
+
+
 # region Events
 class Event(BaseModel):
     """An event on the server. One that isn't public is only visible to its organisers and reviewers."""

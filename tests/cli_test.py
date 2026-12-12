@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 
 import pytest
 
@@ -180,6 +181,133 @@ def test_missing_token_is_a_usage_error(capsys, monkeypatch):
     with pytest.raises(SystemExit):
         main(['submissions'])
     assert 'pretalx login' in capsys.readouterr().err
+
+
+# region Token and access
+def test_status_shows_server_event_and_access(fake, capsys):
+    """Test that the versions, sources and permissions are shown, and the token isn't, with only reads sent."""
+    # Act
+    code = main(['status', '--log-cli-level', 'DEBUG', '--logger', 'root=DEBUG'])
+
+    # Assert
+    output = capsys.readouterr()
+    server = PUBLIC['server'].body
+    event = PUBLIC['event detail'].body
+    assert code == 0
+    assert f'{fake.url} (pretalx {server["version"]}, API {server["api_version"]})' in output.out
+    assert 'accepted, from PRETALX_TOKEN' in output.out
+    assert f'testconf: {event["name"]["en"]}, from PRETALX_EVENT' in output.out
+    assert re.search(r'^List submissions: +yes$', output.out, re.MULTILINE)
+    assert re.search(r'^List reviews: +yes$', output.out, re.MULTILINE)
+    assert "doesn't say whose token this is" in output.out
+    assert 'test-token' not in output.out + output.err
+    assert {r.method for r in fake.requests} == {'GET'}
+
+
+def test_status_json_names_saved_token_and_event(fake, capsys, monkeypatch):
+    """Test that JSON output says when the token and event are the saved ones."""
+    # Arrange
+    monkeypatch.setattr('sys.stdin', io.StringIO('saved-token'))
+    main(['login'])
+    save_event(fake.url, 'saved')
+    monkeypatch.delenv('PRETALX_TOKEN')
+    monkeypatch.delenv('PRETALX_EVENT')
+    capsys.readouterr()
+
+    # Act
+    main(['status', '--json'])
+
+    # Assert
+    out = capsys.readouterr().out
+    server = PUBLIC['server'].body
+    assert json.loads(out) == {
+        'url': fake.url,
+        'version': server['version'],
+        'api_version': server['api_version'],
+        'token_source': 'credential manager',
+        'event': 'saved',
+        'event_source': 'use-event',
+        'event_name': PUBLIC['event detail'].body['name']['en'],
+        'can_list_submissions': True,
+        'can_list_reviews': True,
+    }
+    assert 'saved-token' not in out
+
+
+def test_status_works_without_event(fake, capsys, monkeypatch):
+    """Test that the token can be checked before an event is chosen."""
+    # Arrange
+    monkeypatch.delenv('PRETALX_EVENT')
+
+    # Act
+    code = main(['status'])
+
+    # Assert
+    out = capsys.readouterr().out
+    assert code == 0
+    assert 'accepted' in out
+    assert 'none chosen' in out
+    assert len(fake.requests) == 1
+
+
+def test_status_reports_refused_reviews(fake, capsys):
+    """Test that a reviewer who may not list reviews is told so, and the command still succeeds."""
+    # Arrange
+    for name in ('server', 'event detail', 'submissions page 1'):
+        fake.answer_next(200, PUBLIC[name].body)
+    fake.answer_next(403, {'detail': 'Not allowed.'})
+
+    # Act
+    code = main(['status', '--json', '--event', 'other'])
+
+    # Assert
+    report = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert report['event_source'] == '--event'
+    assert (report['can_list_submissions'], report['can_list_reviews']) == (True, False)
+
+
+def test_status_reports_unknown_event(fake, capsys):
+    """Test that an event the token can't see is reported, without hiding that the token works."""
+    # Arrange
+    fake.answer_next(200, PUBLIC['server'].body)
+    fake.answer_next(404, {'detail': 'Not found.'})
+
+    # Act
+    code = main(['status'])
+
+    # Assert
+    out = capsys.readouterr().out
+    assert code == 0
+    assert 'accepted' in out
+    assert 'No such event' in out
+    assert 'List submissions' not in out
+
+
+@pytest.mark.parametrize(('is_saved', 'fix'), [(True, 'run "pretalx login"'), (False, 'change PRETALX_TOKEN')])
+def test_status_explains_rejected_token(is_saved, fix, fake, capsys, monkeypatch):
+    """Test that a rejected token is an error that says how to replace it, wherever it came from."""
+    # Arrange
+    if is_saved:
+        monkeypatch.setattr('sys.stdin', io.StringIO('test-token'))
+        main(['login'])
+        monkeypatch.delenv('PRETALX_TOKEN')
+        capsys.readouterr()
+    fake.answer_next(401, {'detail': 'Invalid token.'})
+
+    # Act
+    code = main(['status', '--json'])
+
+    # Assert
+    output = capsys.readouterr()
+    assert code == 1
+    assert not output.out
+    assert 'rejected the token' in output.err
+    assert fix in output.err
+    assert 'test-token' not in output.err
+
+
+# endregion
 
 
 # region Events

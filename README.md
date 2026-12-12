@@ -27,6 +27,8 @@ pretalx use-event pytexas-2027   # use it from now on
 
 Run `use-event` again to change events, or pass `--event` to use another one once. The choice is saved per server, in a small state file. `pretalx logout` deletes both the token and the event.
 
+`pretalx status` checks that it all works. It shows the server's pretalx and API versions, whether your token is accepted, where the token and event come from, and whether the token can list the event's submissions and reviews. pretalx [doesn't say whose token it is](#limits-of-the-pretalx-api).
+
 ### Environment variables
 
 These override what's saved. They can also go in a `.env` file, in the current directory or one of its parents; copy `.env.example` to start one. Environment variables win over the file.
@@ -42,6 +44,7 @@ The credential manager protects the token on disk and in backups, but not from o
 ## Command line
 
 ```bash
+pretalx status                                  # check your token, and what it can read
 pretalx events                                  # your private events, and current and upcoming public ones
 pretalx submissions --state submitted           # list submissions
 pretalx submissions -q asyncio                  # search titles and speaker names
@@ -57,7 +60,7 @@ Commands that list or show things take `--json`, and `pretalx COMMAND --help` li
 
 ### Logging
 
-All output goes through Python's `logging`. Results go to stdout, and errors, warnings and other loggers go to stderr, so you can still pipe results.
+All output goes through Python's `logging`. Results go to stdout, and errors, warnings and other loggers go to stderr, so you can still pipe results. If pretalx limits your requests, the command says so on stderr and waits.
 
 | Option              | Sets                                                                                         | Default                         |
 | ------------------- | -------------------------------------------------------------------------------------------- | ------------------------------- |
@@ -73,9 +76,9 @@ pretalx reviews --logger pretalx=DEBUG urllib3=DEBUG
 pretalx reviews --log-file-path pretalx.log --log-file-level DEBUG
 ```
 
-`--logger` takes every value that follows it, so put a submission code or event slug first: `pretalx show ABC123 --logger pretalx=DEBUG`.
+`--logger` takes every value that follows it, so put a submission code or event slug first: `pretalx show ABC123 --logger pretalx=DEBUG`. Setting a parent such as `pretalx` or `root` never hides results or rate limit waits. To hide only the waits, use `--logger pretalx.api=ERROR`. `--log-cli-level ERROR` hides both.
 
-**A log file holds whatever the command shows, including private reviews.** New ones can only be read by you, and Git ignores `*.log` in this repo. If pretalx limits your requests, the command waits; add `--logger pretalx=WARNING` to be told when it does.
+**A log file holds whatever the command shows, including private reviews.** New ones can only be read by you, and Git ignores `*.log` in this repo.
 
 ### Posting reviews
 
@@ -95,6 +98,7 @@ client.create_review('ABC123', 'Great fit.', client.resolve_scores(['Relevance=3
 
 ## Limits of the pretalx API
 
+- **It doesn't say whose token you're using.** Nor does it give the token's name, expiry date, events, permissions or API version. Tokens are managed on the `/orga/me` page. `pretalx status` finds out what the token can list by trying, and can't check whether it may post reviews. The API version it shows is the server's current one, and your token may be set to another.
 - **It doesn't say which events are yours.** It lists every public event on the server, plus the private ones you work on. `pretalx events` marks which are public, and `use-event` warns if your token can't read the event's submissions.
 - **Scores have no endpoint.** pretalx takes score IDs, but the API only shows them on existing reviews. `pretalx scores` and `CATEGORY=SCORE` therefore only know scores someone has already given. For any other, pass the ID: in the web review form, it's the `value` of the score's radio button.
 - **Required score categories aren't enforced.** The web form insists on them, but the API accepts a review without them.

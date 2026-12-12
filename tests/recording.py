@@ -64,6 +64,7 @@ def make_public_calls(client: PretalxClient) -> None:
     client.get_submission(first.code)
     with contextlib.suppress(ApiError):
         client.get_submission('NOSUCH')
+    client.get_server()
 
 
 def make_private_calls(client: PretalxClient) -> None:
@@ -98,7 +99,7 @@ def capture(client: PretalxClient, make_calls: Callable[[PretalxClient], None]) 
         query = dict(parse_qsl(url.query))
         resource, *code = path.removeprefix('events/{event}/').strip('/').split('/')
         name = f'{resource} page {query["page"]}' if 'page' in query else f'{resource} detail' if code else resource
-        name = name or 'event detail'
+        name = name or ('event detail' if path else 'server')
         if not response.ok:
             name += f' {response.status_code}'
         captured.append(
