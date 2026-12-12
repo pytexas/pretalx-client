@@ -4,6 +4,7 @@ Always records the published schema and DemoCon's public submissions. Records re
 is a token and an event, from `pretalx login` and `use-event` or from PRETALX_TOKEN and PRETALX_EVENT. Only ever reads from pretalx. See "Recordings" in CONTRIBUTING.md.
 """
 
+import logging
 import sys
 
 from pretalx import PretalxClient
@@ -12,6 +13,8 @@ from pretalx.config import find_event, find_token, load_settings
 
 from .recording import CALLS, PAGE_SIZE, PUBLIC_EVENT, RECORDINGS_DIR, RecordingSet, capture, scrub
 from .schema import fetch_schema, save_schema
+
+LOG = logging.getLogger(__name__)
 
 
 def record(name: str, client: PretalxClient) -> None:
@@ -25,7 +28,7 @@ def record(name: str, client: PretalxClient) -> None:
     if not any(r.query.get('page') == '2' for r in recordings):
         sys.exit(f'{client.event} has too little data to record: its lists need at least {PAGE_SIZE + 1} items.')
     RecordingSet(source='live pretalx, scrubbed', recordings=recordings).save(name)
-    print(f'Recorded {len(recordings)} {name} responses in {RECORDINGS_DIR}')
+    LOG.info('Recorded %d %s responses in %s', len(recordings), name, RECORDINGS_DIR)
 
 
 def main() -> None:
@@ -39,8 +42,9 @@ def main() -> None:
     if token and event:
         record('private', PretalxClient(event, token, url, page_size=PAGE_SIZE))
     else:
-        print('Run "pretalx login" and "pretalx use-event" to record reviews too. Their recordings are unchanged.')
+        LOG.info('Run "pretalx login" and "pretalx use-event" to record reviews too. Their recordings are unchanged.')
 
 
 if __name__ == '__main__':
+    logging.basicConfig(level=logging.INFO, format='%(message)s', stream=sys.stdout)
     main()

@@ -82,9 +82,10 @@ if score_ids := list(scores):
 
 ## Command line
 
-- Printed text says what happened or what to do next, in plain language: `no event chosen: run "pretalx use-event SLUG", or use --event`.
-- Results go to stdout. Errors, warnings and logs go to stderr, so output can be piped.
-- Print text from pretalx through `_print`, which removes control characters.
+- Messages say what happened or what to do next, in plain language: `no event chosen: run "pretalx use-event SLUG", or use --event`.
+- Use logging for all output, never `print`. `LOG.info` in `pretalx.cli` is for results, and goes to stdout. Every other level and logger goes to stderr, so results can be piped.
+- Log a table or JSON document as one message, so it stays in one piece in a log file.
+- `SafeFormatter` removes control characters that submitters could use against a terminal. Give it to any new log handler.
 - Secrets never go in options, output or logs.
 
 ## Markdown and other files

@@ -25,7 +25,7 @@ Follow the [style guide](STYLE.md), and add tests for what you change. If a comm
 Submissions, reviews and API tokens are confidential, and this repo is public.
 
 - Never commit a token or a `.env` file. Save your token with `pretalx login`.
-- Never paste real submissions, reviews or speaker details into code, tests, issues or pull requests. That includes output from `pretalx` commands.
+- Never paste real submissions, reviews or speaker details into code, tests, issues or pull requests. That includes output from `pretalx` commands, and log files made with `--log-file-path`.
 - Only commit responses recorded with `tests.record`, which replaces the real values.
 
 ## How the tests work

@@ -5,6 +5,7 @@ import datetime as dt
 import getpass
 import json
 import logging
+import os
 import sys
 from collections.abc import Iterable, Sequence
 from http import HTTPStatus
@@ -16,33 +17,25 @@ from requests import RequestException
 
 from .api import BASE_URL, SCORE_ID_HELP, ApiError, PretalxClient, PretalxError
 from .config import delete_event, delete_token, find_event, find_token, load_settings, save_event, save_token
+from .log import add_logging_options, log_to_outputs
 from .models import Answer, NamedObject, Resource, Review, Reviewer, ScoreCategory, Submission, SubmissionState, Tag
 
 LOG = logging.getLogger(__name__)
 
 
 # region Output
-def _print(text: str = '') -> None:
-    """Print text without control characters, since submitters could use them to send escape codes to the terminal.
+def _show_json(data: BaseModel | Iterable[BaseModel]) -> None:
+    """Show models as JSON.
 
     Args:
-        text: The text to print.
-    """
-    print(''.join(c for c in text if c.isprintable() or c in '\n\t'))
-
-
-def _print_json(data: BaseModel | Iterable[BaseModel]) -> None:
-    """Print models as JSON.
-
-    Args:
-        data: One model, printed as an object, or several, printed as an array.
+        data: One model, shown as an object, or several, shown as an array.
     """
     dumped = data.model_dump(mode='json') if isinstance(data, BaseModel) else [m.model_dump(mode='json') for m in data]
-    print(json.dumps(dumped, indent=2))
+    LOG.info(json.dumps(dumped, indent=2))
 
 
-def _print_table(headers: Sequence[str], rows: Iterable[Sequence[object]]) -> None:
-    """Print rows in aligned columns, followed by how many there are.
+def _show_table(headers: Sequence[str], rows: Iterable[Sequence[object]]) -> None:
+    """Show rows in aligned columns, followed by how many there are.
 
     Args:
         headers: Column names.
@@ -50,9 +43,8 @@ def _print_table(headers: Sequence[str], rows: Iterable[Sequence[object]]) -> No
     """
     cells = [['-' if v is None else ' '.join(str(v).split()) for v in row] for row in rows]
     widths = [max(map(len, column)) for column in zip(headers, *cells, strict=True)]
-    for row in (headers, *cells):
-        _print('  '.join(v.ljust(w) for v, w in zip(row, widths, strict=True)).rstrip())
-    _print(f'\n{len(cells)} found')
+    lines = ['  '.join(v.ljust(w) for v, w in zip(row, widths, strict=True)).rstrip() for row in (headers, *cells)]
+    LOG.info('%s\n\n%d found', '\n'.join(lines), len(cells))
 
 
 def _name(value: object) -> str | None:
@@ -80,13 +72,13 @@ def _join_names(values: Iterable[object]) -> str | None:
     return ', '.join(filter(None, map(_name, values))) or None
 
 
-def _print_submission(submission: Submission) -> None:
-    """Print everything a reviewer needs to judge a submission.
+def _show_submission(submission: Submission) -> None:
+    """Show everything a reviewer needs to judge a submission.
 
     Args:
         submission: The submission, with its linked objects expanded.
     """
-    _print(f'{submission.code}: {submission.title}\n')
+    LOG.info('%s: %s\n', submission.code, submission.title)
     fields = {
         'State': submission.state,
         'Pending state': submission.pending_state,
@@ -101,7 +93,7 @@ def _print_submission(submission: Submission) -> None:
     }
     for label, value in fields.items():
         if value is not None:
-            _print(f'{label + ":":<15}{value}')
+            LOG.info('%-15s%s', f'{label}:', value)
 
     sections = {
         'Abstract': submission.abstract,
@@ -121,24 +113,24 @@ def _print_submission(submission: Submission) -> None:
             sections[f'About {_name(speaker)}'] = speaker.biography
     for heading, text in sections.items():
         if text:
-            _print(f'\n## {heading}\n\n{text.strip()}')
+            LOG.info('\n## %s\n\n%s', heading, text.strip())
 
 
-def _print_review(review: Review) -> None:
-    """Print a review with its scores and full text.
+def _show_review(review: Review) -> None:
+    """Show a review with its scores and full text.
 
     Args:
         review: The review, with its linked objects expanded.
     """
     submission = review.submission
     title = submission if isinstance(submission, str) else f'{submission.code}: {submission.title}'
-    _print(f'# Review {review.id} of {title}\n')
-    _print(f'Reviewer: {_name(review.user) or "hidden"}')
-    _print(f'Score: {"-" if review.score is None else review.score}')
+    LOG.info('# Review %d of %s\n', review.id, title)
+    LOG.info('Reviewer: %s', _name(review.user) or 'hidden')
+    LOG.info('Score: %s', '-' if review.score is None else review.score)
     for score in review.scores:
         if not isinstance(score, int):
-            _print(f'  {_name(score.category)}: {score.value}{f" ({score.label})" if score.label else ""}')
-    _print(f'\n{(review.text or "(no text)").strip()}\n')
+            LOG.info('  %s: %s%s', _name(score.category), score.value, f' ({score.label})' if score.label else '')
+    LOG.info('\n%s\n', (review.text or '(no text)').strip())
 
 
 # endregion
@@ -146,7 +138,7 @@ def _print_review(review: Review) -> None:
 
 # region Commands
 def list_submissions(client: PretalxClient, args: argparse.Namespace) -> None:
-    """Print a table of submissions.
+    """Show a table of submissions.
 
     Args:
         client: The client to use.
@@ -154,9 +146,9 @@ def list_submissions(client: PretalxClient, args: argparse.Namespace) -> None:
     """
     submissions = client.list_submissions(args.state, args.track, args.type, args.search)
     if args.json:
-        _print_json(submissions)
+        _show_json(submissions)
         return
-    _print_table(
+    _show_table(
         ('CODE', 'STATE', 'MEAN', 'TYPE', 'TRACK', 'SPEAKERS', 'TITLE'),
         (
             (s.code, s.state, s.mean_score, _name(s.submission_type), _name(s.track), _join_names(s.speakers), s.title)
@@ -166,7 +158,7 @@ def list_submissions(client: PretalxClient, args: argparse.Namespace) -> None:
 
 
 def show_submission(client: PretalxClient, args: argparse.Namespace) -> None:
-    """Print one submission in full.
+    """Show one submission in full.
 
     Args:
         client: The client to use.
@@ -174,13 +166,13 @@ def show_submission(client: PretalxClient, args: argparse.Namespace) -> None:
     """
     submission = client.get_submission(args.code)
     if args.json:
-        _print_json(submission)
+        _show_json(submission)
     else:
-        _print_submission(submission)
+        _show_submission(submission)
 
 
 def list_reviews(client: PretalxClient, args: argparse.Namespace) -> None:
-    """Print a table of reviews, or each one in full.
+    """Show a table of reviews, or each one in full.
 
     Args:
         client: The client to use.
@@ -188,12 +180,12 @@ def list_reviews(client: PretalxClient, args: argparse.Namespace) -> None:
     """
     reviews = client.list_reviews(args.submission, args.reviewer, args.state, args.track, args.search)
     if args.json:
-        _print_json(reviews)
+        _show_json(reviews)
     elif args.full:
         for review in reviews:
-            _print_review(review)
+            _show_review(review)
     else:
-        _print_table(
+        _show_table(
             ('ID', 'CODE', 'SCORE', 'REVIEWER', 'REVIEWER CODE', 'TITLE'),
             (
                 (
@@ -210,7 +202,7 @@ def list_reviews(client: PretalxClient, args: argparse.Namespace) -> None:
 
 
 def list_scores(client: PretalxClient, args: argparse.Namespace) -> None:
-    """Print the scores found in existing reviews, with their IDs.
+    """Show the scores found in existing reviews, with their IDs.
 
     Args:
         client: The client to use.
@@ -218,9 +210,9 @@ def list_scores(client: PretalxClient, args: argparse.Namespace) -> None:
     """
     scores = client.find_scores()
     if args.json:
-        _print_json(scores)
+        _show_json(scores)
         return
-    _print_table(
+    _show_table(
         ('ID', 'CATEGORY', 'REQUIRED', 'SCORE', 'LABEL'),
         (
             (
@@ -233,11 +225,11 @@ def list_scores(client: PretalxClient, args: argparse.Namespace) -> None:
             for s in scores
         ),
     )
-    print(f'\n{SCORE_ID_HELP}', file=sys.stderr)
+    LOG.info('\n%s', SCORE_ID_HELP)
 
 
 def post_review(client: PretalxClient, args: argparse.Namespace) -> None:
-    """Post a review, or with `--dry-run`, print what would be posted.
+    """Post a review, or with `--dry-run`, show what would be posted.
 
     Args:
         client: The client to use.
@@ -257,21 +249,21 @@ def post_review(client: PretalxClient, args: argparse.Namespace) -> None:
     scores = client.resolve_scores(args.score)
     if args.dry_run:
         submission = client.get_submission(args.code)
-        _print(f'Would review {submission.code}: {submission.title}')
-        _print(f'Score IDs: {", ".join(map(str, scores)) or "none"}')
-        _print(f'\n{text or "(no text)"}')
+        LOG.info('Would review %s: %s', submission.code, submission.title)
+        LOG.info('Score IDs: %s', ', '.join(map(str, scores)) or 'none')
+        LOG.info('\n%s', text or '(no text)')
         return
 
     review = client.create_review(args.code, text, scores)
     if args.json:
-        _print_json(review)
+        _show_json(review)
     else:
         score = 'no score' if review.score is None else f'score {review.score}'
-        _print(f'Posted review {review.id} of {_name(review.submission)}, with {score}.')
+        LOG.info('Posted review %d of %s, with %s.', review.id, _name(review.submission), score)
 
 
 def list_events(client: PretalxClient, args: argparse.Namespace) -> None:
-    """Print a table of events, marking the current one.
+    """Show a table of events, marking the current one.
 
     Args:
         client: The client to use.
@@ -283,10 +275,10 @@ def list_events(client: PretalxClient, args: argparse.Namespace) -> None:
         today = dt.datetime.now(dt.UTC).date()
         events = [e for e in events if not e.is_public or e.date_to >= today]
     if args.json:
-        _print_json(events)
+        _show_json(events)
         return
     current = find_event(args.settings, args.url)
-    _print_table(
+    _show_table(
         ('', 'SLUG', 'FROM', 'TO', 'PUBLIC', 'NAME'),
         (
             ('*' if e.slug == current else '', e.slug, e.date_from, e.date_to, 'yes' if e.is_public else 'no', e.name)
@@ -315,7 +307,7 @@ def use_event(client: PretalxClient, args: argparse.Namespace) -> None:
         raise PretalxError(msg) from e
 
     save_event(args.url, event.slug)
-    _print(f'Now using {event.slug}: {event.name}')
+    LOG.info('Now using %s: %s', event.slug, event.name)
     if args.settings.get('PRETALX_EVENT'):
         LOG.warning('PRETALX_EVENT is also set, in the environment or a .env file, and is used instead.')
     try:
@@ -339,11 +331,11 @@ def login(args: argparse.Namespace) -> None:
         msg = 'No token entered.'
         raise PretalxError(msg)
     save_token(args.url, token)
-    _print(f'Saved the token for {args.url} in your system credential manager.')
+    LOG.info('Saved the token for %s in your system credential manager.', args.url)
     if args.settings.get('PRETALX_TOKEN'):
         LOG.warning('PRETALX_TOKEN is also set, in the environment or a .env file, and is used instead.')
     if not find_event(args.settings, args.url):
-        _print('Next, choose an event with "pretalx use-event SLUG". "pretalx events -q NAME" searches for it.')
+        LOG.info('Next, choose an event with "pretalx use-event SLUG". "pretalx events -q NAME" searches for it.')
 
 
 def logout(args: argparse.Namespace) -> None:
@@ -354,9 +346,9 @@ def logout(args: argparse.Namespace) -> None:
     """
     # The event goes first, so it's deleted even if the credential manager fails.
     if delete_event(args.url):
-        _print(f'Deleted the saved event for {args.url}.')
+        LOG.info('Deleted the saved event for %s.', args.url)
     deleted = delete_token(args.url)
-    _print(f'{"Deleted the" if deleted else "There is no"} saved token for {args.url}.')
+    LOG.info('%s saved token for %s.', 'Deleted the' if deleted else 'There is no', args.url)
 
 
 # endregion
@@ -379,10 +371,10 @@ def build_parser(settings: dict[str, str]) -> argparse.ArgumentParser:
         default=settings.get('PRETALX_URL', BASE_URL),
         help=f'pretalx server. Defaults to $PRETALX_URL, then {BASE_URL}.',
     )
+    add_logging_options(server)
 
     output = argparse.ArgumentParser(add_help=False, parents=[server])
     output.add_argument('--json', action='store_true', help='Print JSON instead of text.')
-    output.add_argument('--verbose', '-v', action='store_true', help='Log requests to stderr.')
 
     common = argparse.ArgumentParser(add_help=False, parents=[output])
     common.add_argument(
@@ -483,6 +475,40 @@ def build_parser(settings: dict[str, str]) -> argparse.ArgumentParser:
     return parser
 
 
+def _run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
+    """Run the chosen command, logging the error if it fails.
+
+    Args:
+        parser: The parser, to report missing settings with.
+        args: The parsed arguments.
+
+    Returns:
+        The exit code: 0, or 1 if the command failed.
+    """
+    try:
+        if account_func := getattr(args, 'account_func', None):
+            account_func(args)
+            return 0
+
+        event = args.event or find_event(args.settings, args.url)
+        if not event and getattr(args, 'needs_event', True):
+            parser.error('no event chosen: run "pretalx use-event SLUG", or use --event')
+        # The token has no option, so that it doesn't end up in shell history or process listings.
+        if not (token := find_token(args.settings, args.url)):
+            parser.error(f'no API token for {args.url}: run "pretalx login", or set PRETALX_TOKEN')
+        args.func(PretalxClient(event, token, args.url), args)
+    except BrokenPipeError:
+        # Whatever the output was piped to has stopped reading, such as `head`. Python would fail again when it flushes
+        # stdout on exit, so give it somewhere to write.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 1
+    except (PretalxError, RequestException, ValidationError, KeyringError, OSError) as e:
+        LOG.debug('Command failed', exc_info=True)
+        LOG.error('Error: %s', e)  # noqa: TRY400  # The traceback is in the debug log.
+        return 1
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Parse the command line and run the chosen command.
 
@@ -492,29 +518,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     Returns:
         The exit code: 0, or 1 if the command failed.
     """
-    settings = load_settings()
-    parser = build_parser(settings)
+    parser = build_parser(load_settings())
     args = parser.parse_args(argv)
-    logging.basicConfig(level=logging.WARNING, format='%(levelname)s: %(message)s')
-    logging.getLogger('pretalx').setLevel(logging.DEBUG if getattr(args, 'verbose', False) else logging.WARNING)
-
     try:
-        if account_func := getattr(args, 'account_func', None):
-            account_func(args)
-            return 0
-
-        event = args.event or find_event(settings, args.url)
-        if not event and getattr(args, 'needs_event', True):
-            parser.error('no event chosen: run "pretalx use-event SLUG", or use --event')
-        # The token has no option, so that it doesn't end up in shell history or process listings.
-        if not (token := find_token(settings, args.url)):
-            parser.error(f'no API token for {args.url}: run "pretalx login", or set PRETALX_TOKEN')
-        args.func(PretalxClient(event, token, args.url), args)
-    except (PretalxError, RequestException, ValidationError, KeyringError, OSError) as e:
-        LOG.debug('Command failed', exc_info=True)
-        print(f'Error: {e}', file=sys.stderr)
-        return 1
-    return 0
+        with log_to_outputs(args):
+            return _run(parser, args)
+    except OSError as e:
+        parser.error(f"can't write to the log file: {e}")
 
 
 # endregion

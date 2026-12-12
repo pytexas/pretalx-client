@@ -96,11 +96,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"src/pretalx/cli.py" = [
-    "T201", # The CLI reports with print.
-]
 "tests/*.py" = [
-    "T201",    # The recorder reports with print.
     "ANN001",  # Type hints not necessary for tests.
     "ARG001",  # Pytest fixtures may be resolved but not directly used.
     "PLR2004", # Literal values are clearest in asserts.

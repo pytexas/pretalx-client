@@ -55,6 +55,30 @@ pretalx post-review ABC123 -s "Relevance=3" -f review.md
 
 Commands that list or show things take `--json`, and `pretalx COMMAND --help` lists the rest. Speakers' and reviewers' email addresses are never printed.
 
+### Logging
+
+All output goes through Python's `logging`. Results go to stdout, and errors, warnings and other loggers go to stderr, so you can still pipe results.
+
+| Option              | Sets                                                                                         | Default                         |
+| ------------------- | -------------------------------------------------------------------------------------------- | ------------------------------- |
+| `--log-cli-level`   | Lowest level shown from the command itself, `pretalx.cli`. Above `INFO`, results are hidden. | `INFO`                          |
+| `--log-cli-format`  | Format of what's shown                                                                       | The message only                |
+| `--logger`          | More loggers to show, as one or more `NAME=LEVEL` pairs. `root` is all of them.              | None                            |
+| `--log-file-path`   | File to add logs to                                                                          | No file                         |
+| `--log-file-level`  | Lowest level written to the file, from every logger                                          | `INFO`                          |
+| `--log-file-format` | Format of the file                                                                           | Time, level, logger and message |
+
+```bash
+pretalx reviews --logger pretalx=DEBUG urllib3=DEBUG
+pretalx reviews --log-file-path pretalx.log --log-file-level DEBUG
+```
+
+`--logger` takes every value that follows it, so put a submission code or event slug first: `pretalx show ABC123 --logger pretalx=DEBUG`.
+
+**A log file holds whatever the command shows, including private reviews.** New ones can only be read by you, and Git ignores `*.log` in this repo. If pretalx limits your requests, the command waits; add `--logger pretalx=WARNING` to be told when it does.
+
+### Posting reviews
+
 `post-review` posts straight away, as the token's user. Use `--dry-run` first to check the submission's title, the scores and the text.
 
 ## Python
