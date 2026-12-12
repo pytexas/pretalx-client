@@ -1,0 +1,25 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff
+        name: ruff lint
+        args: [--fix]
+      - id: ruff-format
+        name: ruff format
+
+  - repo: local
+    hooks:
+      - id: uv audit
+        name: uv package audit
+        entry: uv audit
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: no-env-files
+        name: no .env files
+        entry: .env files hold API tokens and must never be committed.
+        language: fail
+        files: (^|/)\.env
+        exclude: (^|/)\.env\.example$
