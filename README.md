@@ -57,7 +57,7 @@ Commands that list or show things take `--json`, and `pretalx COMMAND --help` li
 
 ### Logging
 
-All output goes through Python's `logging`. Results go to stdout, and errors, warnings and other loggers go to stderr, so you can still pipe results.
+All output goes through Python's `logging`. Results go to stdout, and errors, warnings and other loggers go to stderr, so you can still pipe results. If pretalx limits your requests, the command says so on stderr and waits.
 
 | Option              | Sets                                                                                         | Default                         |
 | ------------------- | -------------------------------------------------------------------------------------------- | ------------------------------- |
@@ -73,9 +73,9 @@ pretalx reviews --logger pretalx=DEBUG urllib3=DEBUG
 pretalx reviews --log-file-path pretalx.log --log-file-level DEBUG
 ```
 
-`--logger` takes every value that follows it, so put a submission code or event slug first: `pretalx show ABC123 --logger pretalx=DEBUG`.
+`--logger` takes every value that follows it, so put a submission code or event slug first: `pretalx show ABC123 --logger pretalx=DEBUG`. Setting a parent such as `pretalx` or `root` never hides results or rate limit waits. To hide only the waits, use `--logger pretalx.api=ERROR`. `--log-cli-level ERROR` hides both.
 
-**A log file holds whatever the command shows, including private reviews.** New ones can only be read by you, and Git ignores `*.log` in this repo. If pretalx limits your requests, the command waits; add `--logger pretalx=WARNING` to be told when it does.
+**A log file holds whatever the command shows, including private reviews.** New ones can only be read by you, and Git ignores `*.log` in this repo.
 
 ### Posting reviews
 

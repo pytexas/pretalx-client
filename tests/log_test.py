@@ -20,7 +20,7 @@ CODE = SUBMISSION['code']
 
 
 def test_console_shows_only_results_by_default(capsys):
-    """Test that results go to stdout with nothing added, and other loggers are silent."""
+    """Test that results go to stdout with nothing added, and nothing goes to stderr."""
     # Act
     main(['show', CODE])
 
@@ -79,16 +79,64 @@ def test_parent_logger_does_not_hide_results(logger, capsys):
     assert capsys.readouterr().out.startswith(f'{CODE}: ')
 
 
-def test_parent_logger_shows_rate_limit_waits(fake, capsys):
-    """Test that the option README.md suggests for seeing waits works."""
+@pytest.mark.parametrize(
+    'options',
+    [
+        [],
+        ['--log-cli-level', 'WARNING'],
+        ['--logger', 'urllib3=ERROR'],
+        ['--logger', 'pretalx=ERROR'],
+        ['--logger', 'root=ERROR'],
+        ['--log-cli-level', 'ERROR', '--logger', 'pretalx=WARNING'],
+    ],
+)
+def test_rate_limit_wait_is_shown(options, fake, capsys):
+    """Test that a wait is reported by default, and other loggers' levels don't hide it."""
     # Arrange
     fake.answer_next(429, {'detail': 'Throttled.'}, {'Retry-After': '0'})
 
     # Act
-    main(['show', CODE, '--logger', 'pretalx=WARNING'])
+    main(['show', CODE, *options])
 
     # Assert
-    assert 'Rate limited' in capsys.readouterr().err
+    assert capsys.readouterr().err == 'Rate limited by pretalx. Retrying in 0 seconds.\n'
+
+
+def test_rate_limit_wait_keeps_json_on_stdout_valid(fake, capsys):
+    """Test that a wait is reported on stderr, in the chosen format, so results can still be piped."""
+    # Arrange
+    fake.answer_next(429, {'detail': 'Throttled.'}, {'Retry-After': '0'})
+
+    # Act
+    main(['show', CODE, '--json', '--log-cli-format', '%(message)s'])
+    plain = capsys.readouterr()
+    fake.answer_next(429, {'detail': 'Throttled.'}, {'Retry-After': '0'})
+    main(['show', CODE, '--log-cli-format', '%(levelname)s|%(name)s'])
+    formatted = capsys.readouterr()
+
+    # Assert
+    assert json.loads(plain.out)['code'] == CODE
+    assert 'Rate limited' in plain.err
+    assert formatted.err == 'WARNING|pretalx.api\n'
+
+
+@pytest.mark.parametrize(
+    ('options', 'shows_results'),
+    [(['--log-cli-level', 'ERROR'], False), (['--logger', 'pretalx.api=ERROR'], True)],
+)
+def test_rate_limit_wait_can_be_hidden(options, shows_results, fake, capsys):
+    """Test that asking for only errors, from the command or from the API client, hides waits."""
+    # Arrange
+    fake.answer_next(429, {'detail': 'Throttled.'}, {'Retry-After': '0'})
+
+    # Act
+    code = main(['show', CODE, *options])
+
+    # Assert
+    output = capsys.readouterr()
+    assert code == 0
+    assert not output.err
+    assert bool(output.out) == shows_results
 
 
 def test_cli_log_level_hides_results(capsys):

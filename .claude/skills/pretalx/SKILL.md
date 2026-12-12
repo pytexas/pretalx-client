@@ -22,7 +22,7 @@ Run commands from the repo root as `uv run pretalx COMMAND`. The ones below only
 - Add `--json` to count, join or filter, and pipe it to `jq`. Track and type IDs are only in the JSON.
 - `-q` searches titles and speaker or reviewer names, not abstracts. To search abstracts, filter the JSON.
 - To find submissions someone hasn't reviewed, list `submissions --state submitted --json` and remove the codes in `reviews --reviewer CODE --json` (`.submission.code`). Reviewer codes are in the `reviews` table.
-- Fetch a list once and reuse it. pretalx limits requests, and lists take one per 50 items.
+- Fetch a list once and reuse it. pretalx limits requests, and lists take one per 50 items. When it does, the command says so on stderr, waits and tries again.
 
 ## Rules
 
