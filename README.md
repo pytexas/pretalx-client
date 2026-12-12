@@ -100,7 +100,7 @@ Tests run the real client against a fake pretalx on localhost (`tests/fake.py`) 
 | File           | Contents                                                         | Recorded from                             |
 | -------------- | ---------------------------------------------------------------- | ----------------------------------------- |
 | `public.json`  | Events and submissions                                                   | DemoCon, pretalx.com's demo event         |
-| `private.json` | Reviews, and a submission as its reviewers see it                | Your event. **Still a hand-written stand-in until someone records it.** |
+| `private.json` | Reviews, and a submission as its reviewers see it                | A PyTexas event, with a token             |
 | `posted.json`  | The answer to posting a review                                   | Hand-written, since recording it would post a review |
 | `schema.json`  | The parts of pretalx's published API schema that the client uses | docs.pretalx.org                          |
 
@@ -113,6 +113,8 @@ Every recorded value is replaced with a made-up one, including scores, states an
 `uv run pytest --run-live tests/contract_test.py` makes the recorded calls against live pretalx, and reports fields that were added, removed or changed type. The check on reviews is skipped without a token and an event. The other checks need no token, and also run in CI every week (`.github/workflows/drift.yml`).
 
 When one fails, update the models if they use the field, then record again.
+
+pretalx leaves out fields that an event's CFP doesn't use or that your role can't see. The check on reviews can therefore fail for an event or a token unlike the recorded ones, without pretalx having changed.
 
 ## License
 

@@ -33,14 +33,21 @@ def test_submissions_prints_table(capsys):
 
 
 def test_show_prints_details(capsys):
-    """Test that a submission is shown with its speakers' biographies."""
+    """Test that a submission is shown with its texts, its speakers' biographies and its answers."""
+    # Arrange
+    # pretalx leaves out the fields an event's CFP doesn't use, so which texts there are depends on the recording.
+    texts = [SUBMISSION.get(key) for key in ('abstract', 'description', 'notes', 'internal_notes')]
+    texts += [speaker['biography'] for speaker in SUBMISSION['speakers']]
+    texts += [answer['answer'] for answer in SUBMISSION['answers']]
+    expected = [text for text in texts if text]
+
     # Act
     main(['show', CODE])
 
     # Assert
     out = capsys.readouterr().out
-    assert SUBMISSION['abstract'] in out
-    assert SUBMISSION['speakers'][0]['biography'] in out
+    assert expected
+    assert [text for text in expected if text not in out] == []
 
 
 def test_control_characters_are_not_printed(fake, capsys):
