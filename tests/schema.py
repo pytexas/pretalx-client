@@ -15,6 +15,7 @@ SCHEMA_URL = 'https://docs.pretalx.org/schema.yml'
 SCHEMA_PATH = RECORDINGS_DIR / 'schema.json'
 
 OPERATIONS = [
+    ('get', '/api/'),
     ('get', '/api/events/'),
     ('get', '/api/events/{event}/'),
     ('get', '/api/events/{event}/submissions/'),
@@ -55,11 +56,13 @@ def fetch_schema() -> dict[str, dict[str, str]]:
     for method, path in OPERATIONS:
         operation = schema['paths'].get(path, {}).get(method)
         reduced[f'{method.upper()} {path}'] = (
-            {p['name']: _describe(p['schema']) for p in operation['parameters']} if operation else {'(removed)': ''}
+            {p['name']: _describe(p['schema']) for p in operation.get('parameters', [])}
+            if operation
+            else {'(removed)': ''}
         )
 
     objects = schema['components']['schemas']
-    for name in ['EventList', 'Review', 'ReviewScore', 'ReviewWriteRequest', *EXPANDED]:
+    for name in ['Root', 'EventList', 'Review', 'ReviewScore', 'ReviewWriteRequest', *EXPANDED]:
         fields = objects.get(name, {}).get('properties', {'(removed)': {}})
         required = objects.get(name, {}).get('required', [])
         reduced[name] = {k: _describe(v) + (', required' if k in required else '') for k, v in fields.items()}

@@ -1,4 +1,5 @@
 {
+  "GET /api/": {},
   "GET /api/events/": {
     "is_public": "boolean",
     "o": "string",
@@ -44,6 +45,12 @@
   },
   "POST /api/events/{event}/reviews/": {
     "event": "string"
+  },
+  "Root": {
+    "name": "string, required",
+    "version": "string, required",
+    "api_version": "string, required",
+    "urls": "RootUrls, required"
   },
   "EventList": {
     "name": "Multi-language string, required",

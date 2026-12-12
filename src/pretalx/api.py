@@ -11,7 +11,7 @@ from urllib.parse import quote
 from requests import PreparedRequest, Response, Session
 from requests.auth import AuthBase
 
-from .models import Event, Review, ReviewScore, ScoreOption, Submission, SubmissionState
+from .models import Event, Review, ReviewScore, ScoreOption, Server, Submission, SubmissionState
 
 LOG = logging.getLogger(__name__)
 
@@ -231,6 +231,17 @@ class PretalxClient:
             if not data['next']:
                 return
             page += 1
+
+    def get_server(self) -> Server:
+        """Get the server's versions.
+
+        Notes:
+            This needs no token, but pretalx answers 401 if there is one and it's not valid.
+
+        Returns:
+            The versions.
+        """
+        return Server.model_validate(self._request('GET', ''))
 
     def list_events(self, search: str | None = None) -> list[Event]:
         """List the events the token's user can see.

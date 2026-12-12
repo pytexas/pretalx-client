@@ -69,7 +69,7 @@ Live tests must only read from pretalx.
 
 | File           | Contents                                                         | Recorded from                                        |
 | -------------- | ---------------------------------------------------------------- | ---------------------------------------------------- |
-| `public.json`  | Events and submissions                                           | DemoCon, pretalx.com's demo event                    |
+| `public.json`  | The server's versions, events and submissions                    | DemoCon, pretalx.com's demo event                    |
 | `private.json` | Reviews, and a submission as its reviewers see it                | A PyTexas event, with a token                        |
 | `posted.json`  | The answer to posting a review                                   | Hand-written, since recording it would post a review |
 | `schema.json`  | The parts of pretalx's published API schema that the client uses | docs.pretalx.org                                     |

@@ -404,6 +404,21 @@
       "body": {
         "detail": "No Submission matches the given query."
       }
+    },
+    {
+      "name": "server",
+      "method": "GET",
+      "path": "",
+      "query": {},
+      "status": 200,
+      "body": {
+        "name": "Made-up name 35",
+        "version": "Made-up version 36",
+        "api_version": "Made-up api_version 37",
+        "urls": {
+          "events": "https://example.org/7"
+        }
+      }
     }
   ]
 }
