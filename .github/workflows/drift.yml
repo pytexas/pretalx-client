@@ -1,7 +1,7 @@
 name: Pretalx Drift
 
 # Compares live pretalx with the recorded responses every week. It has no token, so it covers the published schema and
-# DemoCon's public submissions, but not reviews: run those locally (see "Recorded responses" in README.md).
+# DemoCon's public submissions, but not reviews: run those locally (see "Live tests" in CONTRIBUTING.md).
 on:
   schedule:
     - cron: "41 7 * * 1"

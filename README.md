@@ -83,38 +83,9 @@ client.create_review('ABC123', 'Great fit.', client.resolve_scores(['Relevance=3
 
 In this repo, Claude Code can use two skills: `pretalx` answers questions about submissions and reviews, and `review-submissions` helps you write reviews, asking before it posts each one.
 
-## Development
+## Contributing
 
-```bash
-uv sync
-uv run pre-commit install
-uv run pytest
-uv run ruff check . && uv run ruff format .
-uv run ty check src
-```
-
-### Recorded responses
-
-Tests run the real client against a fake pretalx on localhost (`tests/fake.py`) that plays back the responses in `tests/recordings/`, so they need no token or network:
-
-| File           | Contents                                                         | Recorded from                             |
-| -------------- | ---------------------------------------------------------------- | ----------------------------------------- |
-| `public.json`  | Events and submissions                                                   | DemoCon, pretalx.com's demo event         |
-| `private.json` | Reviews, and a submission as its reviewers see it                | A PyTexas event, with a token             |
-| `posted.json`  | The answer to posting a review                                   | Hand-written, since recording it would post a review |
-| `schema.json`  | The parts of pretalx's published API schema that the client uses | docs.pretalx.org                          |
-
-`uv run python -m tests.record` records them again. It only reads from pretalx, and without a token it leaves `private.json` alone. Your event needs at least three submissions and three reviews, and a token that may list reviews.
-
-Every recorded value is replaced with a made-up one, including scores, states and IDs. Only the structure is real: field names, types, nulls, booleans and how many items there are. Still, read the diff before you commit it.
-
-### Drift checks
-
-`uv run pytest --run-live tests/contract_test.py` makes the recorded calls against live pretalx, and reports fields that were added, removed or changed type. The check on reviews is skipped without a token and an event. The other checks need no token, and also run in CI every week (`.github/workflows/drift.yml`).
-
-When one fails, update the models if they use the field, then record again.
-
-pretalx leaves out fields that an event's CFP doesn't use or that your role can't see. The check on reviews can therefore fail for an event or a token unlike the recorded ones, without pretalx having changed.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setup, how the tests play back recorded responses, and the checks against live pretalx.
 
 ## License
 

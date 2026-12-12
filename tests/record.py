@@ -1,7 +1,7 @@
 """Record pretalx responses for the tests: `uv run python -m tests.record`.
 
 Always records the published schema and DemoCon's public submissions. Records reviews too if there
-is a token and an event, from `pretalx login` and `use-event` or from PRETALX_TOKEN and PRETALX_EVENT. Only ever reads from pretalx. See "Recorded responses" in README.md.
+is a token and an event, from `pretalx login` and `use-event` or from PRETALX_TOKEN and PRETALX_EVENT. Only ever reads from pretalx. See "Recordings" in CONTRIBUTING.md.
 """
 
 import sys
