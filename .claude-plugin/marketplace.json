@@ -1,0 +1,12 @@
+{
+  "name": "pytexas-pretalx",
+  "description": "The PyTexas plugin for pretalx.",
+  "owner": { "name": "PyTexas" },
+  "plugins": [
+    {
+      "name": "pretalx",
+      "source": "./",
+      "description": "Look up and review conference submissions in pretalx from Claude Code."
+    }
+  ]
+}

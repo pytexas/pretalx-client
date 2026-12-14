@@ -1,0 +1,9 @@
+{
+  "name": "pretalx",
+  "description": "Look up and review conference submissions in pretalx from Claude Code.",
+  "author": { "name": "PyTexas" },
+  "repository": "https://github.com/pytexas/pretalx-client",
+  "license": "MIT",
+  "keywords": ["pretalx", "conference", "cfp", "reviews"],
+  "skills": "./.claude/skills/"
+}

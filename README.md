@@ -111,7 +111,14 @@ client.create_review('ABC123', 'Great fit.', client.resolve_scores(['Relevance=3
 
 ## Claude Code skills
 
-In this repo, Claude Code can use two skills: `pretalx` answers questions about submissions and reviews, and `review-submissions` helps you write reviews, asking before it posts each one.
+The `pretalx` plugin gives Claude Code two skills: `pretalx` answers questions about submissions and reviews, and `review-submissions` helps you write reviews, asking before it posts each one. To install it from this repo's plugin marketplace:
+
+```bash
+claude plugin marketplace add pytexas/pretalx-client
+claude plugin install pretalx@pytexas-pretalx
+```
+
+The skills install the `pretalx` command if it's missing, but you need to run `pretalx login` yourself. If you work in a clone of this repo, Claude Code finds the skills without the plugin.
 
 ## Contributing
 
