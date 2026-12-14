@@ -7,8 +7,10 @@ Python client and command line for reviewing submissions with the [pretalx API](
 Needs Python 3.13 or later and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv tool install .
+uv tool install git+https://github.com/pytexas/pretalx-client
 ```
+
+Later, `uv tool upgrade pretalx` gets the newest version.
 
 Create an API token at <https://pretalx.com/orga/me>, limited to your event. It needs read access to submissions and reviews, plus create access to reviews if you want to post them. Then save it:
 
