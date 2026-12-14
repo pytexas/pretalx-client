@@ -20,6 +20,20 @@ uv run pytest
 
 Follow the [style guide](STYLE.md), and add tests for what you change. If a command's options or output change, update `README.md` and the skills in `.claude/skills/` too.
 
+## Claude Code plugin
+
+`.claude-plugin/` holds the plugin and the marketplace that lists it. The plugin loads the skills from `.claude/skills/`, so there's only one copy of them. Neither file sets a version, so every commit to `main` is an update for people who installed the plugin.
+
+The skills run the installed `pretalx`, not your working copy. To make them the same, run `uv tool install --editable .`.
+
+After changing the plugin or a skill, check them:
+
+```bash
+claude plugin validate .
+```
+
+Its warnings about the missing version and icon, and about `CLAUDE.md`, are expected.
+
 ## Keep private data out
 
 Submissions, reviews and API tokens are confidential, and this repo is public.

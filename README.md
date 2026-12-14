@@ -7,8 +7,10 @@ Python client and command line for reviewing submissions with the [pretalx API](
 Needs Python 3.13 or later and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv tool install .
+uv tool install git+https://github.com/pytexas/pretalx-client
 ```
+
+Later, `uv tool upgrade pretalx` gets the newest version.
 
 Create an API token at <https://pretalx.com/orga/me>, limited to your event. It needs read access to submissions and reviews, plus create access to reviews if you want to post them. Then save it:
 
@@ -109,7 +111,14 @@ client.create_review('ABC123', 'Great fit.', client.resolve_scores(['Relevance=3
 
 ## Claude Code skills
 
-In this repo, Claude Code can use two skills: `pretalx` answers questions about submissions and reviews, and `review-submissions` helps you write reviews, asking before it posts each one.
+The `pretalx` plugin gives Claude Code two skills: `pretalx` answers questions about submissions and reviews, and `review-submissions` helps you write reviews, asking before it posts each one. To install it from this repo's plugin marketplace:
+
+```bash
+claude plugin marketplace add pytexas/pretalx-client
+claude plugin install pretalx@pytexas-pretalx
+```
+
+The skills install the `pretalx` command if it's missing, but you need to run `pretalx login` yourself. If you work in a clone of this repo, Claude Code finds the skills without the plugin.
 
 ## Contributing
 
