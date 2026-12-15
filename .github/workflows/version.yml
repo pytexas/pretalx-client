@@ -1,0 +1,33 @@
+name: Version
+
+# Every PR bumps the version (see "Versions and releases" in CONTRIBUTING.md). Runs on PRs into any branch, so PRs
+# stacked on other PR branches are checked too, and again when a PR is retargeted (edited).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version bumped
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@v10.4.2  # There are no major version tags after v7.
+
+      - name: Check uv.lock matches pyproject.toml
+        run: uv lock --check
+
+      - name: Check the version is past main's and the base branch's, and the plugin has it
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: uv run python scripts/version.py check origin/main "origin/$BASE_REF"

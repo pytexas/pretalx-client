@@ -1,6 +1,6 @@
 [project]
 name = "pretalx"
-version = "0.1.0"
+version = "0.2.0"
 description = "Client and command line for reviewing submissions with the pretalx API."
 readme = "README.md"
 license = "MIT"
@@ -26,6 +26,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "packaging>=26.4",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pyyaml>=6.0.4",

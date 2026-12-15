@@ -1,12 +1,12 @@
 ---
 name: pretalx
 description: Look up conference submissions (talk proposals) and reviews in pretalx with the `pretalx` command line. Use for questions about the CFP, such as listing, searching or counting submissions, showing a proposal, seeing its reviews and scores, or finding what still needs reviews. To write or post a review, use review-submissions instead.
-allowed-tools: Bash(pretalx status:*), Bash(pretalx events:*), Bash(pretalx submissions:*), Bash(pretalx show:*), Bash(pretalx reviews:*), Bash(pretalx scores:*)
+allowed-tools: Bash(pretalx --version), Bash(pretalx status:*), Bash(pretalx events:*), Bash(pretalx submissions:*), Bash(pretalx show:*), Bash(pretalx reviews:*), Bash(pretalx scores:*)
 ---
 
 # Querying pretalx
 
-Run commands as `pretalx COMMAND`, from any directory. If the shell can't find `pretalx`, [install it](#installing-the-command) first. The ones below only read from pretalx.
+Run commands as `pretalx COMMAND`, from any directory. Once a session, before any other command, run `pretalx --version`: these skills need version 0.2.0 or later. If the shell can't find `pretalx`, [install it](#installing-the-command). If it's older, or doesn't know `--version`, run `uv tool upgrade pretalx`. The commands below only read from pretalx.
 
 | Need                          | Command                                                                  |
 | ----------------------------- | ------------------------------------------------------------------------ |
@@ -37,7 +37,6 @@ uv tool install git+https://github.com/pytexas/pretalx-client
 - If `uv` isn't found either, ask the user to install it from <https://docs.astral.sh/uv/getting-started/installation/>.
 - If `pretalx` still isn't found afterwards, uv's tool directory isn't on the `PATH`. Run it by its full path, in the directory that `uv tool dir --bin` prints, and tell the user that `uv tool update-shell` fixes this for new terminals.
 - On a new computer, the user then needs to run `pretalx login` in their own terminal, and choose an event.
-- If an installed `pretalx` lacks a command or option described here, it's out of date. Run `uv tool upgrade pretalx`.
 
 ## Rules
 
