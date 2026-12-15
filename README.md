@@ -111,7 +111,7 @@ client.create_review('ABC123', 'Great fit.', client.resolve_scores(['Relevance=3
 
 ## Claude Code skills
 
-The `pretalx` plugin gives Claude Code two skills: `pretalx` answers questions about submissions and reviews, and `review-submissions` helps you write reviews, asking before it posts each one. To install it from this repo's plugin marketplace:
+The `pretalx` plugin gives Claude Code three skills: `pretalx` answers questions about submissions and reviews, and `review-submissions` helps you write reviews, asking before it posts each one. `/review-queue` works through the submissions you haven't reviewed, tutorials first, one at a time: it hides the speaker, gives its take on PyTexas's review questions, and offers two draft reviews to pick from. Add the event or tracks to skip after it, such as `/review-queue pytexas-2027 skip the leadership summit`. From the plugin, it's `/pretalx:review-queue`. To install it from this repo's plugin marketplace:
 
 ```bash
 claude plugin marketplace add pytexas/pretalx-client
