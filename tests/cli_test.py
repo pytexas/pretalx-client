@@ -3,6 +3,7 @@
 import io
 import json
 import re
+from importlib.metadata import version
 
 import pytest
 
@@ -181,6 +182,17 @@ def test_missing_token_is_a_usage_error(capsys, monkeypatch):
     with pytest.raises(SystemExit):
         main(['submissions'])
     assert 'pretalx login' in capsys.readouterr().err
+
+
+def test_version_prints_installed_version(capsys):
+    """Test that --version shows the installed package's version, without needing a token or event."""
+    # Act
+    with pytest.raises(SystemExit) as exit_info:
+        main(['--version'])
+
+    # Assert
+    assert exit_info.value.code == 0
+    assert capsys.readouterr().out == f'pretalx {version("pretalx")}\n'
 
 
 # region Token and access

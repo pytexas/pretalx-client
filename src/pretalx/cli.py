@@ -9,6 +9,7 @@ import os
 import sys
 from collections.abc import Iterable, Iterator, Sequence
 from http import HTTPStatus
+from importlib.metadata import version
 from pathlib import Path
 
 from keyring.errors import KeyringError
@@ -528,6 +529,7 @@ def build_parser(settings: dict[str, str]) -> argparse.ArgumentParser:
         epilog='Run "pretalx login" first, with an API token from the /orga/me page of your pretalx server. Settings can '
         'be environment variables, or go in a .env file in the current directory or one of its parents.',
     )
+    parser.add_argument('--version', action='version', version=f'%(prog)s {version("pretalx")}')
     parser.set_defaults(settings=settings)
     commands = parser.add_subparsers(title='commands', required=True, metavar='COMMAND')
 

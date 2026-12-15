@@ -10,7 +10,7 @@ Needs Python 3.13 or later and [uv](https://docs.astral.sh/uv/).
 uv tool install git+https://github.com/pytexas/pretalx-client
 ```
 
-Later, `uv tool upgrade pretalx` gets the newest version.
+Later, `uv tool upgrade pretalx` gets the newest version, and `pretalx --version` shows which one you have. [Releases](https://github.com/pytexas/pretalx-client/releases) list what changed.
 
 Create an API token at <https://pretalx.com/orga/me>, limited to your event. It needs read access to submissions and reviews, plus create access to reviews if you want to post them. Then save it:
 
