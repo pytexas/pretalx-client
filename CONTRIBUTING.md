@@ -22,7 +22,7 @@ Follow the [style guide](STYLE.md), and add tests for what you change. If a comm
 
 ## Claude Code plugin
 
-`.claude-plugin/` holds the plugin and the marketplace that lists it. The plugin loads the skills from `.claude/skills/`, so there's only one copy of them. Neither file sets a version, so every commit to `main` is an update for people who installed the plugin.
+`.claude-plugin/` holds the plugin and the marketplace that lists it. The plugin loads the skills from `.claude/skills/`, so there's only one copy of them. `plugin.json` has the same version as the package, so every merge to `main` is an update for people who installed the plugin. See [Versions and releases](#versions-and-releases).
 
 The skills run the installed `pretalx`, not your working copy. To make them the same, run `uv tool install --editable .`.
 
@@ -32,7 +32,21 @@ After changing the plugin or a skill, check them:
 claude plugin validate .
 ```
 
-Its warnings about the missing version and icon, and about `CLAUDE.md`, are expected.
+Its warnings about the missing icon, and about `CLAUDE.md`, are expected.
+
+## Versions and releases
+
+The version is in `pyproject.toml`, and `uv.lock` and `.claude-plugin/plugin.json` repeat it. It follows SemVer, starting at 0.x: a feature bumps the minor version, and a fix, chore or docs change bumps the patch version.
+
+Every pull request bumps it, even one that only changes a skill, because the plugin only updates when its version changes. Bump all three files at once with:
+
+```bash
+uv run python scripts/version.py bump minor
+```
+
+- **The `Version` workflow** runs `scripts/version.py check` on every pull request. It fails unless `uv.lock` is up to date, the plugin has the package's version, and the version is greater than `main`'s and the base branch's. A pull request stacked on another bumps past that one. If another pull request merges first with the same version, merge `main` in and bump again.
+- **The `Release` workflow** runs on each push to `main`. It tags the merge `v<version>` and creates a GitHub Release with notes from the merged pull requests. If the tag already exists, it fails rather than moving it.
+- **The skills' minimum version:** the `pretalx` skill says which version of the command it needs. When a command's options or output change, raise it to the new version, so Claude upgrades an older install first.
 
 ## Keep private data out
 
