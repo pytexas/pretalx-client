@@ -6,7 +6,7 @@ allowed-tools: Bash(pretalx --version), Bash(pretalx status:*), Bash(pretalx eve
 
 # Querying pretalx
 
-Run commands as `pretalx COMMAND`, from any directory. Once a session, before any other command, run `pretalx --version`: these skills need version 0.2.0 or later. If the shell can't find `pretalx`, [install it](#installing-the-command). If it's older, or doesn't know `--version`, run `uv tool upgrade pretalx`. The commands below only read from pretalx.
+Run commands as `pretalx COMMAND`, from any directory. Once a session, before any other command, run `pretalx --version`: these skills need version 0.3.0 or later. If the shell can't find `pretalx`, [install it](#installing-the-command). If it's older, or doesn't know `--version`, run `uv tool upgrade pretalx`. The commands below only read from pretalx.
 
 | Need                          | Command                                                                  |
 | ----------------------------- | ------------------------------------------------------------------------ |
@@ -20,7 +20,7 @@ Run commands as `pretalx COMMAND`, from any directory. Once a session, before an
 
 - Commands use the event chosen with `use-event`. For a question about another event, add `--event SLUG` instead of changing it. Only run `use-event SLUG` if the user asks to switch, since it also changes the event in their own terminal. Without `-q` or `--all`, `events` leaves out past public events.
 - States: `submitted` (waiting for a decision), `accepted`, `confirmed`, `rejected`, `canceled`, `withdrawn`, `draft`.
-- Add `--json` to count, join or filter, and pipe it to `jq`. Track and type IDs are only in the JSON.
+- Add `--json` to count, join or filter, and pipe it to `jq`. Track and type IDs, and the URLs of speakers' pictures (`avatar_url`), are only in the JSON.
 - pretalx's API doesn't say who the user is. Ask them for their name or reviewer code instead of guessing.
 - `-q` searches titles and speaker or reviewer names, not abstracts. To search abstracts, filter the JSON.
 - To find submissions someone hasn't reviewed, list `submissions --state submitted --json` and remove the codes in `reviews --reviewer CODE --json` (`.submission.code`). Reviewer codes are in the `reviews` table.

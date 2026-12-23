@@ -92,6 +92,7 @@ class Speaker(BaseModel):
     code: str
     name: str | None = None
     biography: str | None = None
+    avatar_url: str | None = None  # None if there's no picture, or the event's CFP doesn't ask for one.
 
 
 class NamedObject(BaseModel):
