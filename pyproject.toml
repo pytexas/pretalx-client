@@ -1,6 +1,6 @@
 [project]
 name = "pretalx"
-version = "0.2.0"
+version = "0.3.0"
 description = "Client and command line for reviewing submissions with the pretalx API."
 readme = "README.md"
 license = "MIT"

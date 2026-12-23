@@ -58,7 +58,7 @@ pretalx post-review ABC123 -s "Relevance=3" -f review.md --dry-run
 pretalx post-review ABC123 -s "Relevance=3" -f review.md
 ```
 
-Commands that list or show things take `--json`, and `pretalx COMMAND --help` lists the rest. Speakers' and reviewers' email addresses are never printed.
+Commands that list or show things take `--json`, and `pretalx COMMAND --help` lists the rest. The JSON also has each speaker's picture as `avatar_url`, if the event asks for one. Speakers' and reviewers' email addresses are never printed.
 
 ### Logging
 

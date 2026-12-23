@@ -33,7 +33,7 @@ Run `pretalx show CODE` and give the user:
 - **Details:** the description, notes and answers to the event's questions, as given.
 - **Outline:** as a table, with one row per part: time, topic, and what it covers, in the proposal's words. Leave a time blank if the proposal doesn't give one, rather than guessing.
 
-Leave out anything that could identify the speaker: names, biographies, employers, social handles, links to their own sites, slides or videos, and past talks they name as their own. If the proposal's text has any of these, replace them with `[removed]`. Don't mention the speaker's gender, age or background.
+Leave out anything that could identify the speaker: names, pictures, biographies, employers, social handles, links to their own sites, slides or videos, and past talks they name as their own. If the proposal's text has any of these, replace them with `[removed]`. Don't mention the speaker's gender, age or background.
 
 ## 4. Give your take
 

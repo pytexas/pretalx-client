@@ -52,6 +52,20 @@ def test_show_prints_details(capsys):
     assert [text for text in expected if text not in out] == []
 
 
+def test_show_json_has_speaker_pictures(fake, capsys):
+    """Test that JSON output has the URL of a speaker's picture."""
+    # Arrange
+    # Not every recorded speaker has a picture, so give one to the first.
+    url = 'https://example.org/picture.png'
+    fake.answer_next(200, {**SUBMISSION, 'speakers': [{**SUBMISSION['speakers'][0], 'avatar_url': url}]})
+
+    # Act
+    main(['show', CODE, '--json'])
+
+    # Assert
+    assert json.loads(capsys.readouterr().out)['speakers'][0]['avatar_url'] == url
+
+
 def test_control_characters_are_not_printed(fake, capsys):
     """Test that a submitter can't send escape codes to a reviewer's terminal."""
     # Arrange
