@@ -78,8 +78,7 @@
   "ReviewWriteRequest": {
     "submission": "string, required",
     "text": "string or null",
-    "scores": "array of integer, required",
-    "answers": "array of integer"
+    "scores": "array of integer, required"
   },
   "SubmissionOrga": {
     "code": "string, required",
@@ -109,7 +108,7 @@
     "access_code": "integer or null",
     "review_code": "string or null",
     "anonymised_data": "any",
-    "reviews": "array of integer",
+    "reviews": "array of integer, required",
     "assigned_reviewers": "array of string or null",
     "is_anonymised": "boolean, required",
     "median_score": "number or null, required",

@@ -103,7 +103,7 @@ client.create_review('ABC123', 'Great fit.', client.resolve_scores(['Relevance=3
 - **It doesn't say whose token you're using.** Nor does it give the token's name, expiry date, events, permissions or API version. Tokens are managed on the `/orga/me` page. `pretalx status` finds out what the token can list by trying, and can't check whether it may post reviews. The API version it shows is the server's current one, and your token may be set to another.
 - **It doesn't say which events are yours.** It lists every public event on the server, plus the private ones you work on. `pretalx events` marks which are public, and `use-event` warns if your token can't read the event's submissions.
 - **Scores have no endpoint.** pretalx takes score IDs, but the API only shows them on existing reviews. `pretalx scores` and `CATEGORY=SCORE` therefore only know scores someone has already given. For any other, pass the ID: in the web review form, it's the `value` of the score's radio button.
-- **Required score categories aren't enforced.** The web form insists on them, but the API accepts a review without them.
+- **Required score categories aren't always enforced.** Newer pretalx versions reject a review that lacks a score in one, as the web form does. Older versions accept it.
 - **Listing reviews can be forbidden.** Organisers can always do it. Reviewers can only when the review phase lets them "always" see other reviews. Posting still works, with score IDs.
 - **Anonymous review phases block the API** for people who are only reviewers.
 - **Posting needs an open review phase**, the reviewer role, and a submission in the `submitted` state. You can review each submission once.

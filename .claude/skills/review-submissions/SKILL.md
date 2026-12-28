@@ -20,7 +20,7 @@ Don't look at other people's reviews, or mention their scores, before the user h
 
 ## 3. Get the user's opinion
 
-Ask what they think and which scores they'd give. Run `pretalx scores` once per session for the categories. It only lists scores that an existing review has used; for any other, the user can find its ID in the web review form, as the `value` of the score's radio button. Make sure every category marked required gets a score, because the API doesn't check.
+Ask what they think and which scores they'd give. Run `pretalx scores` once per session for the categories. It only lists scores that an existing review has used; for any other, the user can find its ID in the web review form, as the `value` of the score's radio button. Make sure every category marked required gets a score: newer pretalx versions reject the review otherwise, and older ones post it without checking.
 
 Don't choose scores for the user. If they ask what you think, say so, and let them decide.
 
